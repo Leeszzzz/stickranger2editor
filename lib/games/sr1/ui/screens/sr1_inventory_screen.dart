@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:sr2editor/games/sr1/codec/game_limits.dart';
 import 'package:sr2editor/games/sr1/codec/save_codec.dart';
 import 'package:sr2editor/games/sr1/state/editor_controller.dart';
+import 'package:sr2editor/games/sr1/ui/widgets/item_icon.dart';
+import 'package:sr2editor/games/sr1/ui/widgets/item_picker.dart';
 import 'package:sr2editor/games/sr1/ui/widgets/save_actions.dart';
 import 'package:sr2editor/main.dart';
 import 'package:sr2editor/shared/theme/pixel_theme.dart';
@@ -171,10 +173,11 @@ class _SlotCard extends StatelessWidget {
                   ),
                 ],
         ),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   '${slot + 1}'.padLeft(2, '0'),
@@ -185,47 +188,66 @@ class _SlotCard extends StatelessWidget {
                     color: p.inkFaint,
                   ),
                 ),
-                const Spacer(),
-                if (id != 0)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    color: p.accentSoft,
-                    child: Text(
-                      category,
-                      style: TextStyle(
-                        fontFamily: PixelFont.family,
-                        fontFamilyFallback: PixelFont.fallback,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: p.accentDeep,
-                      ),
-                    ),
-                  ),
+                const SizedBox(height: 3),
+                Sr1ItemIcon(
+                  catalog: controller.catalog,
+                  itemId: id,
+                  size: 34,
+                ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: id == 0 ? p.inkFaint : p.ink,
-                  height: 1.35,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: id == 0 ? p.inkFaint : p.ink,
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                      if (id != 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 3,
+                            vertical: 1,
+                          ),
+                          color: p.accentSoft,
+                          child: Text(
+                            category,
+                            style: TextStyle(
+                              fontFamily: PixelFont.family,
+                              fontFamilyFallback: PixelFont.fallback,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: p.accentDeep,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const Spacer(),
+                  if (id != 0)
+                    Text(
+                      'ID $id · LV $lv',
+                      style: TextStyle(
+                        fontFamily: PixelFont.mono,
+                        fontSize: 12,
+                        color: p.inkSoft,
+                      ),
+                    ),
+                ],
               ),
             ),
-            if (id != 0)
-              Text(
-                'ID $id · LV $lv',
-                style: TextStyle(
-                  fontFamily: PixelFont.mono,
-                  fontSize: 12,
-                  color: p.inkSoft,
-                ),
-              ),
           ],
         ),
       ),
@@ -234,96 +256,108 @@ class _SlotCard extends StatelessWidget {
 
   Future<void> _edit(BuildContext context) async {
     final p = PixelPalette.of(context);
-    var selectedId = controller.inventoryItem(slot);
     var selectedLv = controller.inventoryLevel(slot);
-    final ids = controller.catalog.items.keys.toList()..sort();
+    final id = controller.inventoryItem(slot);
+
+    // 先选物品，再调等级——避免用户选了物品却忘了给等级。
+    final picked = await showSr1ItemPicker(
+      context,
+      catalog: controller.catalog,
+      currentId: id,
+      title: '第 ${slot + 1} 格 · 选择物品',
+      characterLevel: controller.level,
+    );
+    if (picked == null || !context.mounted) return;
+
+    if (picked == 0) {
+      controller.setInventoryItem(slot, 0);
+      return;
+    }
+
+    if (selectedLv == 0) selectedLv = 1;
+    var pickedLv = selectedLv;
 
     await showPixelDialog<void>(
       context: context,
-      title: '编辑第 ${slot + 1} 格',
-      icon: PixelIcons.bag,
-      maxWidth: 600,
+      title: controller.catalog.itemName(picked),
+      icon: PixelIcons.gear,
+      maxWidth: 460,
       child: StatefulBuilder(
-        builder: (context, setState) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    '等级',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: p.inkSoft,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Expanded(
-                    child: PixelSlider(
-                      value: selectedLv.toDouble(),
-                      min: 0,
-                      max: Sr1Limits.statMax.toDouble(),
-                      divisions: Sr1Limits.statMax,
-                      onChanged: selectedId == 0
-                          ? null
-                          : (v) => setState(() => selectedLv = v.round()),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 44,
-                    child: Text(
-                      '$selectedLv',
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        fontFamily: PixelFont.mono,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: p.ink,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '选择物品（共 ${ids.length} 种）',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: p.inkSoft,
-                  fontWeight: FontWeight.w700,
+        builder: (context, setState) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Sr1ItemIcon(
+                  catalog: controller.catalog,
+                  itemId: picked,
+                  size: 44,
                 ),
-              ),
-              const SizedBox(height: 6),
-              SizedBox(
-                height: 300,
-                child: SingleChildScrollView(
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      PixelChip(
-                        label: '清空此格',
-                        selected: selectedId == 0,
-                        onTap: () => setState(() {
-                          selectedId = 0;
-                          selectedLv = 0;
-                        }),
-                      ),
-                      for (final id in ids)
-                        PixelChip(
-                          label: controller.catalog.itemName(id),
-                          selected: id == selectedId,
-                          onTap: () => setState(() {
-                            selectedId = id;
-                            if (selectedLv == 0) selectedLv = 1;
-                          }),
+                      Text(
+                        controller.catalog.categoryLabel(picked),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: p.inkSoft,
+                          fontWeight: FontWeight.w700,
                         ),
+                      ),
+                      Text(
+                        controller.catalog.categoryLabel(picked) == '武器'
+                            ? '等级 ${controller.catalog.item(picked)?.grade ?? 0}'
+                                  ' · ${controller.catalog.damageTypeLabel(picked)}'
+                            : 'ID $picked',
+                        style: TextStyle(
+                          fontFamily: PixelFont.mono,
+                          fontSize: 12,
+                          color: p.inkFaint,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Text(
+                  '阶数',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: p.inkSoft,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Expanded(
+                  child: PixelSlider(
+                    value: pickedLv.toDouble(),
+                    min: 0,
+                    max: Sr1Limits.statMax.toDouble(),
+                    divisions: Sr1Limits.statMax,
+                    onChanged: (v) => setState(() => pickedLv = v.round()),
+                  ),
+                ),
+                SizedBox(
+                  width: 44,
+                  child: Text(
+                    '$pickedLv',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      fontFamily: PixelFont.mono,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: p.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
       actions: [
         PixelButton(
@@ -336,10 +370,8 @@ class _SlotCard extends StatelessWidget {
           icon: PixelIcons.check,
           tone: PixelButtonTone.primary,
           onPressed: () {
-            controller.setInventoryItem(slot, selectedId);
-            if (selectedId != 0) {
-              controller.setInventoryLevel(slot, selectedLv);
-            }
+            controller.setInventoryItem(slot, picked);
+            controller.setInventoryLevel(slot, pickedLv);
             Navigator.of(context).pop();
           },
         ),

@@ -27,6 +27,7 @@ flutter:
     - assets/icons/
     - assets/fonts/OFL.txt
     - assets/sr1/
+    - assets/sr1/icons/
   fonts:
     - family: FusionPixel
       fonts:

@@ -8,10 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:sr2editor/games/sr1/codec/game_limits.dart';
 import 'package:sr2editor/games/sr1/codec/save_codec.dart';
 import 'package:sr2editor/games/sr1/state/editor_controller.dart';
+import 'package:sr2editor/games/sr1/ui/widgets/item_icon.dart';
+import 'package:sr2editor/games/sr1/ui/widgets/item_picker.dart';
 import 'package:sr2editor/games/sr1/ui/widgets/save_actions.dart';
 import 'package:sr2editor/main.dart';
 import 'package:sr2editor/shared/theme/pixel_theme.dart';
-import 'package:sr2editor/shared/ui/common.dart';
 import 'package:sr2editor/shared/ui/pixel_icons.dart';
 import 'package:sr2editor/shared/ui/pixel_kit.dart';
 
@@ -466,13 +467,8 @@ class _WeaponSlot extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 26,
-              height: 26,
+              width: 18,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: p.panel,
-                border: Border.all(color: p.border, width: 1),
-              ),
               child: Text(
                 '${slot + 1}',
                 style: TextStyle(
@@ -483,16 +479,39 @@ class _WeaponSlot extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 6),
+            Sr1ItemIcon(
+              catalog: controller.catalog,
+              itemId: itemId,
+              size: 28,
+            ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: itemId == 0 ? p.inkFaint : p.ink,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: itemId == 0 ? p.inkFaint : p.ink,
+                    ),
+                  ),
+                  if (itemId != 0)
+                    Text(
+                      controller.catalog.damageTypeLabel(itemId).isEmpty
+                          ? controller.catalog.categoryLabel(itemId)
+                          : '${controller.catalog.categoryLabel(itemId)} · '
+                                '${controller.catalog.damageTypeLabel(itemId)}',
+                      style: TextStyle(
+                        fontFamily: PixelFont.mono,
+                        fontSize: 12,
+                        color: p.inkFaint,
+                      ),
+                    ),
+                ],
               ),
             ),
             if (itemId != 0)
@@ -511,47 +530,17 @@ class _WeaponSlot extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
-    final weaponIds = controller.weaponsFor(index);
-    if (weaponIds.isEmpty) {
-      showAppSnackBar(context, '该职业没有可用武器，请先选职业', error: true);
-      return;
-    }
-    await showPixelDialog<void>(
-      context: context,
-      title: '选择武器 · 角色 ${index + 1}',
-      icon: PixelIcons.bag,
-      maxWidth: 560,
-      child: SizedBox(
-        height: 340,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PixelChip(
-                label: '清空此槽',
-                selected: itemId == 0,
-                onTap: () {
-                  controller.setWeapon(index, slot, 0);
-                  Navigator.of(context).pop();
-                },
-              ),
-              const SizedBox(height: 8),
-              for (final id in weaponIds)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: PixelChip(
-                    label: controller.catalog.itemName(id),
-                    selected: id == itemId,
-                    onTap: () {
-                      controller.setWeapon(index, slot, id);
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+    final picked = await showSr1ItemPicker(
+      context,
+      catalog: controller.catalog,
+      currentId: itemId,
+      title: '选择装备 · 角色 ${index + 1} · 槽 ${slot + 1}',
+      jobFilter: job,
+      weaponsOnly: true,
+      characterLevel: controller.level,
     );
+    if (picked != null) {
+      controller.setWeapon(index, slot, picked);
+    }
   }
 }

@@ -29,6 +29,8 @@ class Sr1ItemStats {
     this.mp = 0,
     this.skillAtMin = 0,
     this.skillAtMax = 0,
+    this.fxText1 = '',
+    this.fxText2 = '',
   });
 
   factory Sr1ItemStats.fromJson(int id, Map<String, dynamic> j) => Sr1ItemStats(
@@ -50,6 +52,8 @@ class Sr1ItemStats {
         mp: _i(j['mp']),
         skillAtMin: _i(j['skill_at_min']),
         skillAtMax: _i(j['skill_at_max']),
+        fxText1: (j['fx_text1'] ?? '').toString(),
+        fxText2: (j['fx_text2'] ?? '').toString(),
       );
 
   final int id;
@@ -70,6 +74,21 @@ class Sr1ItemStats {
   final int mp;
   final int skillAtMin;
   final int skillAtMax;
+
+  /// 效果描述（石头 / 水晶 / 宝石 / 卡片等）。游戏把它存在 `t[i][10..11]`，
+  /// 是这些道具唯一的属性说明来源。
+  final String fxText1;
+  final String fxText2;
+
+  /// 效果说明单行文本；没有则为空。
+  String get effectLabel {
+    final a = fxText1.trim();
+    final b = fxText2.trim();
+    if (a.isEmpty && b.isEmpty) return '';
+    if (b.isEmpty) return a;
+    if (a.isEmpty) return b;
+    return '$a $b';
+  }
 
   static int _i(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 }
@@ -164,6 +183,18 @@ class Sr1Catalog {
   String rankName(int id) =>
       id >= 0 && id < _rankNames.length ? _rankNames[id] : '$id';
 
+  /// 物品是否可作为可持有道具（能写进背包 / 装备槽）。
+  ///
+  /// 游戏 `t[]` 里混有一批**特效定义**：`kind=0`、`job=0`、`price=0`，
+  /// 名字与某个魂/皇冠相同（如 id 278 是 Fire Spirit 的火云伤害参数）。
+  /// 它们不是道具，不应出现在选择器里。
+  bool isPickable(int id) {
+    final s = _items[id];
+    if (s == null || id == 0) return false;
+    if (s.kind == 0 && s.job == 0 && s.price == 0) return false;
+    return true;
+  }
+
   /// 物品是否为可用武器：`job` 在 1..8 之间。
   bool isWeapon(int id) {
     final s = _items[id];
@@ -177,24 +208,128 @@ class Sr1Catalog {
     return s.job;
   }
 
-  /// 物品大类标签（中文）。
+  /// 物品大类。按游戏 `t[i][4]`（kind）区段划分，与官方道具分类一致：
+  /// 石头 / 水晶 / 宝石 / 卡片 / 牌子 / 符文 / 魂 / 皇冠，其余为武器与消耗品。
   String categoryLabel(int id) {
     if (id == 0) return '空';
     final s = _items[id];
     if (s == null) return '未知';
-    if (s.job >= 1 && s.job <= 8) return '武器';
-    // 非武器按 kind 粗分：宝石 / 饰品 / 卡牌
-    if (s.kind >= 6 && s.kind <= 8) return '宝石';
-    if (s.kind >= 9 && s.kind <= 10) return '卡牌 / 奖章';
-    if (s.kind >= 39) return '饰品 / 强化';
-    return '材料';
+    return _category(s);
   }
+
+  /// 可筛选的大类（按展示顺序）。
+  static const List<String> categories = _categoryOrder;
+
+  /// 该类别下的全部物品 id。
+  List<int> itemsInCategory(String category) => [
+        for (final e in _items.values)
+          if (isPickable(e.id) && _category(e) == category) e.id,
+      ]..sort();
+
+  /// 武器子类型（按职业）：拳套 / 剑 / 弓 / 法术 / 法杖 / 枪 / 鞭 / 环。
+  /// 非武器返回空串。
+  String weaponSubtype(int id) {
+    final s = _items[id];
+    if (s == null || s.job < 1 || s.job > 8) return '';
+    return _weaponSubtypes[s.job - 1];
+  }
+
+  /// 职业 id(1..8) → 武器形态名。
+  String weaponSubtypeOfJob(int jobId) =>
+      jobId >= 1 && jobId <= 8 ? _weaponSubtypes[jobId - 1] : '';
+
+  static const List<String> _weaponSubtypes = [
+    '拳套',
+    '剑',
+    '弓',
+    '法术',
+    '法杖',
+    '枪械',
+    '鞭',
+    '环',
+  ];
+
+  /// 武器伤害属性 id（`t[i][34]`）；非武器返回 -1。
+  int damageTypeOf(int id) {
+    final s = _items[id];
+    if (s == null || !isWeapon(id)) return -1;
+    return s.dmgType >= 0 && s.dmgType < sr1DamageTypes.length
+        ? s.dmgType
+        : 0;
+  }
+
+  /// 武器伤害属性中文名；非武器返回空串。
+  String damageTypeLabel(int id) {
+    final t = damageTypeOf(id);
+    return t < 0 ? '' : sr1DamageTypeLabels[t];
+  }
+
+  /// 物品效果说明（石头 / 水晶 / 宝石 / 卡片等）。
+  String effectLabel(int id) => _items[id]?.effectLabel ?? '';
 
   /// 该职业可装备的武器 id 列表。
   List<int> weaponsForJob(int jobId) => [
         for (final e in _items.values)
           if (e.job == jobId) e.id,
       ]..sort();
+
+  /// 综合筛选：类别 + 职业 + 伤害属性 + 关键字。
+  ///
+  /// [job] 为 0 表示不限职业；[damageType] 为 -1 表示不限属性。
+  List<int> searchItems({
+    String? category,
+    int job = 0,
+    int damageType = -1,
+    String keyword = '',
+  }) {
+    final kw = keyword.trim().toLowerCase();
+    final out = <int>[];
+    for (final e in _items.values) {
+      if (!isPickable(e.id)) continue;
+      if (category != null &&
+          category.isNotEmpty &&
+          _category(e) != category) {
+        continue;
+      }
+      if (job != 0 && e.job != job) continue;
+      if (damageType >= 0 && damageTypeOf(e.id) != damageType) continue;
+      if (kw.isNotEmpty && !e.name.toLowerCase().contains(kw)) continue;
+      out.add(e.id);
+    }
+    out.sort();
+    return out;
+  }
+
+  /// `kind` → 大类的映射（依据 ranger.js 的 `t[i][4]` 与官方道具分类）。
+  static String _category(Sr1ItemStats s) {
+    final k = s.kind;
+    if (k == 6) return '石头';
+    if (k == 7) return '水晶';
+    if (k == 8) return '宝石';
+    if (k == 10) return '牌子';
+    if (k == 39) return '符文';
+    if (k == 40) return '魂';
+    if (k == 63) return '皇冠';
+    // 卡片：自身卡片（9）与各类效果卡（46..59、62）
+    if (k == 9 || (k >= 46 && k <= 59) || k == 62) return '卡片';
+    if (s.job >= 1 && s.job <= 8) return '武器';
+    if (k == 0 || k == 12) return '消耗品';
+    return '其他';
+  }
+
+  static const List<String> _categoryOrder = [
+    '武器',
+    '石头',
+    '水晶',
+    '宝石',
+    '卡片',
+    '牌子',
+    '符文',
+    '魂',
+    '皇冠',
+    '消耗品',
+    '其他',
+  ];
 
   static Sr1Catalog empty() => Sr1Catalog(
         items: const {},
