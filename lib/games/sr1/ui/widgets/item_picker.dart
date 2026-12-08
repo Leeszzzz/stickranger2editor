@@ -184,34 +184,37 @@ class _Sr1ItemPickerBodyState extends State<_Sr1ItemPickerBody> {
                     ),
                   ),
                 )
-              : SingleChildScrollView(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final cols = constraints.maxWidth >= 620
-                          ? 4
-                          : (constraints.maxWidth >= 440 ? 3 : 2);
-                      const gap = 8.0;
-                      final w =
-                          (constraints.maxWidth - gap * (cols - 1)) / cols;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (final id in results)
-                            SizedBox(
-                              width: w,
-                              child: _ItemTile(
-                                catalog: widget.catalog,
-                                itemId: id,
-                                selected: id == widget.currentId,
-                                onTap: () =>
-                                    Navigator.of(context).pop(id),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
+              // 用 GridView.builder 做虚拟化：物品有 500+ 项，
+              // 之前的 Wrap 会把它们全部构建出来（每个都带图片和动画），
+              // 一打开就卡死。现在只构建可视区域内的格子。
+              : LayoutBuilder(
+                  builder: (context, constraints) {
+                    final cols = constraints.maxWidth >= 620
+                        ? 4
+                        : (constraints.maxWidth >= 440 ? 3 : 2);
+                    const gap = 8.0;
+                    const rowHeight = 52.0;
+                    return GridView.builder(
+                      padding: EdgeInsets.zero,
+                      gridDelegate:
+                          SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: cols,
+                        mainAxisSpacing: gap,
+                        crossAxisSpacing: gap,
+                        mainAxisExtent: rowHeight,
+                      ),
+                      itemCount: results.length,
+                      itemBuilder: (context, index) {
+                        final id = results[index];
+                        return _ItemTile(
+                          catalog: widget.catalog,
+                          itemId: id,
+                          selected: id == widget.currentId,
+                          onTap: () => Navigator.of(context).pop(id),
+                        );
+                      },
+                    );
+                  },
                 ),
         ),
       ],
@@ -256,7 +259,12 @@ class _FilterRow extends StatelessWidget {
   }
 }
 
-class _ItemTile extends StatefulWidget {
+/// 单个物品格。
+///
+/// 刻意做成 StatelessWidget：物品列表有 500+ 项，虽然已用 GridView 虚拟化，
+/// 但每格都持有 hover 状态并跑 100ms 动画依然会拖慢滚动。这里直接用
+/// 装饰色区分选中/未选中，hover 交给 InkWell 处理。
+class _ItemTile extends StatelessWidget {
   const _ItemTile({
     required this.catalog,
     required this.itemId,
@@ -269,44 +277,31 @@ class _ItemTile extends StatefulWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  @override
-  State<_ItemTile> createState() => _ItemTileState();
-}
-
-class _ItemTileState extends State<_ItemTile> {
-  bool _hover = false;
-
   /// 非武器：优先显示游戏自带的效果说明（石头的 LP+50 等），
   /// 没有就退回「类别 + 等级」。
   String _nonWeaponLine() {
-    final effect = widget.catalog.effectLabel(widget.itemId);
-    final grade = widget.catalog.item(widget.itemId)?.grade ?? 0;
+    final effect = catalog.effectLabel(itemId);
+    final grade = catalog.item(itemId)?.grade ?? 0;
     if (effect.isNotEmpty) return 'Lv$grade · $effect';
-    // 注意：走不到这里说明 effectLabel 为空，届时退回类别名。
-    return '${widget.catalog.categoryLabel(widget.itemId)} Lv$grade';
+    return '${catalog.categoryLabel(itemId)} Lv$grade';
   }
 
   @override
   Widget build(BuildContext context) {
     final p = PixelPalette.of(context);
-    final stats = widget.catalog.item(widget.itemId);
-    final selected = widget.selected;
-    final dmgLabel = widget.catalog.damageTypeLabel(widget.itemId);
-    final isWeapon = widget.catalog.isWeapon(widget.itemId);
+    final stats = catalog.item(itemId);
+    final dmgLabel = catalog.damageTypeLabel(itemId);
+    final isWeapon = catalog.isWeapon(itemId);
 
     return InkWell(
-      onTap: widget.onTap,
-      onHover: (v) => setState(() => _hover = v),
+      onTap: onTap,
       mouseCursor: SystemMouseCursors.click,
-      hoverColor: Colors.transparent,
+      hoverColor: p.panelAlt,
       splashFactory: NoSplash.splashFactory,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
+      child: Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: selected
-              ? p.accentSoft
-              : (_hover ? p.panelAlt : p.panel),
+          color: selected ? p.accentSoft : p.panel,
           border: Border.all(
             color: selected ? p.ink : p.border,
             width: selected ? 2 : 1,
@@ -315,8 +310,8 @@ class _ItemTileState extends State<_ItemTile> {
         child: Row(
           children: [
             Sr1ItemIcon(
-              catalog: widget.catalog,
-              itemId: widget.itemId,
+              catalog: catalog,
+              itemId: itemId,
               size: 38,
             ),
             const SizedBox(width: 7),
@@ -326,7 +321,7 @@ class _ItemTileState extends State<_ItemTile> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    stats?.name ?? 'ID${widget.itemId}',
+                    stats?.name ?? 'ID$itemId',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -336,7 +331,7 @@ class _ItemTileState extends State<_ItemTile> {
                   ),
                   Text(
                     isWeapon && dmgLabel.isNotEmpty
-                        ? '${widget.catalog.weaponSubtype(widget.itemId)} '
+                        ? '${catalog.weaponSubtype(itemId)} '
                               'Lv${stats?.grade ?? 0} · $dmgLabel'
                         : _nonWeaponLine(),
                     maxLines: 1,

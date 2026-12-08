@@ -159,17 +159,21 @@ class _StageGrid extends StatelessWidget {
                   ? 3
                   : (constraints.maxWidth >= 430 ? 2 : 1));
           const gap = 8.0;
-          final w = (constraints.maxWidth - gap * (cols - 1)) / cols;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (var i = 0; i < sr1StageCount; i++)
-                SizedBox(
-                  width: w,
-                  child: _StageTile(controller: controller, id: i),
-                ),
-            ],
+          // 同上：90 个关卡格用 GridView.builder 按需构建，
+          // 避免整页一次性生成大量 widget 与语义节点。
+          return GridView.builder(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
+              mainAxisSpacing: gap,
+              crossAxisSpacing: gap,
+              mainAxisExtent: 52,
+            ),
+            itemCount: sr1StageCount,
+            itemBuilder: (context, i) =>
+                _StageTile(controller: controller, id: i),
           );
         },
       ),

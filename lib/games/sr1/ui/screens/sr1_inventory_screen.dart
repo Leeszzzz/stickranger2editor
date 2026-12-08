@@ -119,17 +119,21 @@ class _InventoryGrid extends StatelessWidget {
                   ? 4
                   : (constraints.maxWidth >= 420 ? 3 : 2));
           const gap = 10.0;
-          final w = (constraints.maxWidth - gap * (cols - 1)) / cols;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (var i = 0; i < sr1InventorySlots; i++)
-                SizedBox(
-                  width: w,
-                  child: _SlotCard(controller: controller, slot: i),
-                ),
-            ],
+          // GridView.builder 而非 Wrap：Wrap 会把全部格子一次性建成
+          // widget + 语义节点，格子一多就明显掉帧。这里只建可视区域。
+          return GridView.builder(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: cols,
+              mainAxisSpacing: gap,
+              crossAxisSpacing: gap,
+              mainAxisExtent: 86,
+            ),
+            itemCount: sr1InventorySlots,
+            itemBuilder: (context, i) =>
+                _SlotCard(controller: controller, slot: i),
           );
         },
       ),
