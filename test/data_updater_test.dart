@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sr2editor/services/data_updater.dart';
+import 'package:sr2editor/games/sr2/services/data_updater.dart';
 
 /// 精简版游戏 JS 片段：只保留解析器依赖的数组结构。
 /// 数值刻意用真实游戏里的形态（r[] 是长数字数组、jf 是嵌套数组）。

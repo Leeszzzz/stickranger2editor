@@ -1,5 +1,5 @@
 name: sr2editor
-description: "Stick Ranger 2 save editor - pixel wiki Flutter edition."
+description: "Stick Ranger save editor - pixel Flutter edition (SR1 + SR2)."
 publish_to: 'none'
 version: 1.3.1+6
 
@@ -26,6 +26,7 @@ flutter:
     - assets/achievement_data.json
     - assets/icons/
     - assets/fonts/OFL.txt
+    - assets/sr1/
   fonts:
     - family: FusionPixel
       fonts:

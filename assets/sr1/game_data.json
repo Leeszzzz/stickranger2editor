@@ -1,0 +1,595 @@
+{
+ "jobs": [
+  {
+   "id": 0,
+   "name": "Stickman"
+  },
+  {
+   "id": 1,
+   "name": "Boxer"
+  },
+  {
+   "id": 2,
+   "name": "Gladiator"
+  },
+  {
+   "id": 3,
+   "name": "Sniper"
+  },
+  {
+   "id": 4,
+   "name": "Magician"
+  },
+  {
+   "id": 5,
+   "name": "Priest"
+  },
+  {
+   "id": 6,
+   "name": "Gunner"
+  },
+  {
+   "id": 7,
+   "name": "Whipper"
+  },
+  {
+   "id": 8,
+   "name": "Angel"
+  }
+ ],
+ "rank_names": [
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "S"
+ ],
+ "stages": [
+  {
+   "id": 0,
+   "name": "Town",
+   "area": 0,
+   "max_monster_level": 0
+  },
+  {
+   "id": 1,
+   "name": "Opening Street",
+   "area": 1,
+   "max_monster_level": 5
+  },
+  {
+   "id": 2,
+   "name": "Grassland 1",
+   "area": 2,
+   "max_monster_level": 8
+  },
+  {
+   "id": 3,
+   "name": "Grassland 2",
+   "area": 3,
+   "max_monster_level": 12
+  },
+  {
+   "id": 4,
+   "name": "Grassland 3",
+   "area": 4,
+   "max_monster_level": 14
+  },
+  {
+   "id": 5,
+   "name": "Grassland 4",
+   "area": 4,
+   "max_monster_level": 14
+  },
+  {
+   "id": 6,
+   "name": "Grassland 5",
+   "area": 5,
+   "max_monster_level": 15
+  },
+  {
+   "id": 7,
+   "name": "Grassland 6",
+   "area": 5,
+   "max_monster_level": 16
+  },
+  {
+   "id": 8,
+   "name": "Grassland 7",
+   "area": 6,
+   "max_monster_level": 16
+  },
+  {
+   "id": 9,
+   "name": "Castle Gate",
+   "area": 6,
+   "max_monster_level": 16
+  },
+  {
+   "id": 10,
+   "name": "Castle",
+   "area": 8,
+   "max_monster_level": 20
+  },
+  {
+   "id": 11,
+   "name": "Hill Country 1",
+   "area": 4,
+   "max_monster_level": 13
+  },
+  {
+   "id": 12,
+   "name": "Hill Country 2",
+   "area": 5,
+   "max_monster_level": 14
+  },
+  {
+   "id": 13,
+   "name": "Hill Country 3",
+   "area": 6,
+   "max_monster_level": 15
+  },
+  {
+   "id": 14,
+   "name": "Lake",
+   "area": 0,
+   "max_monster_level": 18
+  },
+  {
+   "id": 15,
+   "name": "Forest 1",
+   "area": 7,
+   "max_monster_level": 18
+  },
+  {
+   "id": 16,
+   "name": "Forest 2",
+   "area": 7,
+   "max_monster_level": 19
+  },
+  {
+   "id": 17,
+   "name": "Cavern 1",
+   "area": 8,
+   "max_monster_level": 20
+  },
+  {
+   "id": 18,
+   "name": "Cavern 2",
+   "area": 8,
+   "max_monster_level": 21
+  },
+  {
+   "id": 19,
+   "name": "Cavern 3",
+   "area": 8,
+   "max_monster_level": 22
+  },
+  {
+   "id": 20,
+   "name": "Village",
+   "area": 0,
+   "max_monster_level": 0
+  },
+  {
+   "id": 21,
+   "name": "Seaside 1",
+   "area": 9,
+   "max_monster_level": 24
+  },
+  {
+   "id": 22,
+   "name": "Seaside 2",
+   "area": 10,
+   "max_monster_level": 25
+  },
+  {
+   "id": 23,
+   "name": "Seaside 3",
+   "area": 10,
+   "max_monster_level": 26
+  },
+  {
+   "id": 24,
+   "name": "Seaside 4",
+   "area": 11,
+   "max_monster_level": 27
+  },
+  {
+   "id": 25,
+   "name": "Submarine 1",
+   "area": 11,
+   "max_monster_level": 29
+  },
+  {
+   "id": 26,
+   "name": "Submarine 2",
+   "area": 12,
+   "max_monster_level": 30
+  },
+  {
+   "id": 27,
+   "name": "Submarine 3",
+   "area": 12,
+   "max_monster_level": 31
+  },
+  {
+   "id": 28,
+   "name": "Submarine 4",
+   "area": 13,
+   "max_monster_level": 36
+  },
+  {
+   "id": 29,
+   "name": "Submarine Shrine",
+   "area": 13,
+   "max_monster_level": 40
+  },
+  {
+   "id": 30,
+   "name": "Mist Grove 1",
+   "area": 11,
+   "max_monster_level": 33
+  },
+  {
+   "id": 31,
+   "name": "Mist Grove 2",
+   "area": 12,
+   "max_monster_level": 34
+  },
+  {
+   "id": 32,
+   "name": "Mist Grove 3",
+   "area": 13,
+   "max_monster_level": 35
+  },
+  {
+   "id": 33,
+   "name": "???",
+   "area": 0,
+   "max_monster_level": 36
+  },
+  {
+   "id": 34,
+   "name": "Desert 1",
+   "area": 14,
+   "max_monster_level": 42
+  },
+  {
+   "id": 35,
+   "name": "Desert 2",
+   "area": 14,
+   "max_monster_level": 43
+  },
+  {
+   "id": 36,
+   "name": "Desert 3",
+   "area": 14,
+   "max_monster_level": 44
+  },
+  {
+   "id": 37,
+   "name": "Desert 4",
+   "area": 15,
+   "max_monster_level": 45
+  },
+  {
+   "id": 38,
+   "name": "Desert 5",
+   "area": 15,
+   "max_monster_level": 46
+  },
+  {
+   "id": 39,
+   "name": "Oasis",
+   "area": 0,
+   "max_monster_level": 47
+  },
+  {
+   "id": 40,
+   "name": "Desert 6",
+   "area": 16,
+   "max_monster_level": 48
+  },
+  {
+   "id": 41,
+   "name": "Desert 7",
+   "area": 16,
+   "max_monster_level": 49
+  },
+  {
+   "id": 42,
+   "name": "Pyramid",
+   "area": 17,
+   "max_monster_level": 50
+  },
+  {
+   "id": 43,
+   "name": "Desert 8",
+   "area": 16,
+   "max_monster_level": 50
+  },
+  {
+   "id": 44,
+   "name": "Beach 1",
+   "area": 17,
+   "max_monster_level": 51
+  },
+  {
+   "id": 45,
+   "name": "Beach 2",
+   "area": 17,
+   "max_monster_level": 52
+  },
+  {
+   "id": 46,
+   "name": "Beach 3",
+   "area": 17,
+   "max_monster_level": 53
+  },
+  {
+   "id": 47,
+   "name": "Resort",
+   "area": 0,
+   "max_monster_level": 0
+  },
+  {
+   "id": 48,
+   "name": "Cavern 4",
+   "area": 18,
+   "max_monster_level": 55
+  },
+  {
+   "id": 49,
+   "name": "Cavern 5",
+   "area": 18,
+   "max_monster_level": 56
+  },
+  {
+   "id": 50,
+   "name": "Cavern 6",
+   "area": 18,
+   "max_monster_level": 57
+  },
+  {
+   "id": 51,
+   "name": "Snowfield 1",
+   "area": 19,
+   "max_monster_level": 59
+  },
+  {
+   "id": 52,
+   "name": "Snowfield 2",
+   "area": 19,
+   "max_monster_level": 60
+  },
+  {
+   "id": 53,
+   "name": "Mountain 1",
+   "area": 19,
+   "max_monster_level": 61
+  },
+  {
+   "id": 54,
+   "name": "Mountain 2",
+   "area": 20,
+   "max_monster_level": 65
+  },
+  {
+   "id": 55,
+   "name": "Mountaintop",
+   "area": 22,
+   "max_monster_level": 70
+  },
+  {
+   "id": 56,
+   "name": "Snowfield 3",
+   "area": 19,
+   "max_monster_level": 62
+  },
+  {
+   "id": 57,
+   "name": "Snowfield 4",
+   "area": 20,
+   "max_monster_level": 63
+  },
+  {
+   "id": 58,
+   "name": "Snowfield 5",
+   "area": 20,
+   "max_monster_level": 64
+  },
+  {
+   "id": 59,
+   "name": "Snowfield 6",
+   "area": 21,
+   "max_monster_level": 66
+  },
+  {
+   "id": 60,
+   "name": "Snowfield 7",
+   "area": 21,
+   "max_monster_level": 67
+  },
+  {
+   "id": 61,
+   "name": "Snowfield 8",
+   "area": 22,
+   "max_monster_level": 69
+  },
+  {
+   "id": 62,
+   "name": "Frozen Lake",
+   "area": 21,
+   "max_monster_level": 68
+  },
+  {
+   "id": 63,
+   "name": "Ice Castle",
+   "area": 22,
+   "max_monster_level": 70
+  },
+  {
+   "id": 64,
+   "name": "Snowfield 9",
+   "area": 23,
+   "max_monster_level": 71
+  },
+  {
+   "id": 65,
+   "name": "Beach 4",
+   "area": 23,
+   "max_monster_level": 72
+  },
+  {
+   "id": 66,
+   "name": "Forest 3",
+   "area": 23,
+   "max_monster_level": 73
+  },
+  {
+   "id": 67,
+   "name": "Forest 4",
+   "area": 23,
+   "max_monster_level": 74
+  },
+  {
+   "id": 68,
+   "name": "Forest 5",
+   "area": 23,
+   "max_monster_level": 75
+  },
+  {
+   "id": 69,
+   "name": "Forest 6",
+   "area": 24,
+   "max_monster_level": 76
+  },
+  {
+   "id": 70,
+   "name": "Forget Tree",
+   "area": 0,
+   "max_monster_level": 0
+  },
+  {
+   "id": 71,
+   "name": "!!!",
+   "area": 0,
+   "max_monster_level": 77
+  },
+  {
+   "id": 72,
+   "name": "Hell 1",
+   "area": 23,
+   "max_monster_level": 78
+  },
+  {
+   "id": 73,
+   "name": "Hell 2",
+   "area": 24,
+   "max_monster_level": 79
+  },
+  {
+   "id": 74,
+   "name": "Hell 3",
+   "area": 25,
+   "max_monster_level": 80
+  },
+  {
+   "id": 75,
+   "name": "Hell 4",
+   "area": 25,
+   "max_monster_level": 81
+  },
+  {
+   "id": 76,
+   "name": "Hell 5",
+   "area": 25,
+   "max_monster_level": 82
+  },
+  {
+   "id": 77,
+   "name": "Island",
+   "area": 0,
+   "max_monster_level": 0
+  },
+  {
+   "id": 78,
+   "name": "Hell 6",
+   "area": 26,
+   "max_monster_level": 83
+  },
+  {
+   "id": 79,
+   "name": "Inferno 1",
+   "area": 26,
+   "max_monster_level": 84
+  },
+  {
+   "id": 80,
+   "name": "Inferno 2",
+   "area": 27,
+   "max_monster_level": 85
+  },
+  {
+   "id": 81,
+   "name": "Inferno 3",
+   "area": 27,
+   "max_monster_level": 86
+  },
+  {
+   "id": 82,
+   "name": "Blood Lake",
+   "area": 0,
+   "max_monster_level": 87
+  },
+  {
+   "id": 83,
+   "name": "Cavern 7",
+   "area": 28,
+   "max_monster_level": 88
+  },
+  {
+   "id": 84,
+   "name": "Cavern 8",
+   "area": 29,
+   "max_monster_level": 89
+  },
+  {
+   "id": 85,
+   "name": "Hell 7",
+   "area": 30,
+   "max_monster_level": 90
+  },
+  {
+   "id": 86,
+   "name": "Hell 8",
+   "area": 31,
+   "max_monster_level": 91
+  },
+  {
+   "id": 87,
+   "name": "Hell Gate",
+   "area": 32,
+   "max_monster_level": 92
+  },
+  {
+   "id": 88,
+   "name": "Hell Castle",
+   "area": 0,
+   "max_monster_level": 99
+  },
+  {
+   "id": 89,
+   "name": "Volcano",
+   "area": 0,
+   "max_monster_level": 95
+  }
+ ],
+ "item_count": 564
+}

@@ -14,8 +14,8 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:sr2editor/codec/game_limits.dart';
-import 'package:sr2editor/services/data_updater.dart';
+import 'package:sr2editor/games/sr2/codec/game_limits.dart';
+import 'package:sr2editor/games/sr2/services/data_updater.dart';
 
 const _gameUrl = 'https://dan-ball.jp/en/javagame/ranger2/ranger2.js';
 

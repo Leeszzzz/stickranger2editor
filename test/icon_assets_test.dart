@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sr2editor/models/game_data.dart';
-import 'package:sr2editor/models/icon_assets.dart';
-import 'package:sr2editor/services/data_repository.dart';
+import 'package:sr2editor/games/sr2/models/game_data.dart';
+import 'package:sr2editor/games/sr2/models/icon_assets.dart';
+import 'package:sr2editor/games/sr2/services/data_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

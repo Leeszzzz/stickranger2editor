@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sr2editor/codec/game_limits.dart';
-import 'package:sr2editor/codec/game_guard.dart';
-import 'package:sr2editor/codec/save_codec.dart';
-import 'package:sr2editor/models/game_data.dart';
-import 'package:sr2editor/state/editor_controller.dart';
+import 'package:sr2editor/games/sr2/codec/game_limits.dart';
+import 'package:sr2editor/games/sr2/codec/game_guard.dart';
+import 'package:sr2editor/games/sr2/codec/save_codec.dart';
+import 'package:sr2editor/games/sr2/models/game_data.dart';
+import 'package:sr2editor/games/sr2/state/editor_controller.dart';
 
 /// 与 codec_test 相同的基准存档。
 const sampleSave =

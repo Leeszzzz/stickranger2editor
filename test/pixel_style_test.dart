@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sr2editor/codec/game_limits.dart';
-import 'package:sr2editor/models/game_data.dart';
-import 'package:sr2editor/state/editor_controller.dart';
-import 'package:sr2editor/theme/pixel_theme.dart';
-import 'package:sr2editor/ui/widgets/pixel_icons.dart';
-import 'package:sr2editor/ui/widgets/pixel_kit.dart';
+import 'package:sr2editor/games/sr2/codec/game_limits.dart';
+import 'package:sr2editor/games/sr2/models/game_data.dart';
+import 'package:sr2editor/games/sr2/state/editor_controller.dart';
+import 'package:sr2editor/shared/theme/pixel_theme.dart';
+import 'package:sr2editor/shared/ui/pixel_icons.dart';
+import 'package:sr2editor/shared/ui/pixel_kit.dart';
 
 const _sample =
     'akY97ss*CrEFUKYWLCbHNVgaM9TKjvXfIBkXYmx45yRs16AbEQLriOHU7XxE13rAFrOBtNUlFJnn6uI4woiHiexuMRXDw1xxHIQSPR9YL9ckJ*W9wW8XD8Dz8d4q9jyEPPcQo8TTIjPwbeedI.2SWlyvqAJdh6rBXBW6nYD0btmFmvHyS068UEugqvvjQxq2lIlFfejCuD22lCW.fldPZ*ilvcUjzQG4zzKWOmz0Yo.nzEQXP.fu92NUhf8Vdk3iTJt02FRJ0R8KYf*JkX6I4KCe8qMS0OjxMiL3MSBoPoSEhHDu.9qDchyDA2PAjKhA1AtGqjH*sexsgC4*Jgui.RZ1uxBnlPpgx5c7dZHGENJ61c3IpdUw7DwbjVkBKLwrKWQ2uQjyBzFQyL4586Pz1ArMVTgfrTHget30thk.wBujV2xhvaUvD.aWyK4y84ewSpFJzlRexEYH02CRvPXIQnfU';
