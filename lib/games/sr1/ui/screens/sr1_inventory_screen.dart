@@ -20,45 +20,42 @@ class Sr1InventoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Sr1Scope.watch(context);
     final p = PixelPalette.of(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: PixelLayout.contentMax),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
-          children: [
-            WikiPageHeader(
-              title: '背包',
-              breadcrumb: const ['SR EDITOR', '背包'],
-              icon: PixelIcons.bag,
-              tags: [
-                if (controller.hasSave)
-                  PixelBadge(
-                    '${controller.inventoryTotal} / $sr1InventorySlots',
-                    tone: PixelBadgeTone.neutral,
-                  ),
-              ],
-              actions: const [Sr1SaveQuickActions()],
-            ),
-            if (!controller.hasSave)
-              PixelPanel(
-                title: '尚未载入存档',
-                icon: PixelIcons.warning,
-                accent: p.accent,
-                child: Text(
-                  '先导入存档才能查看背包。',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: p.inkSoft,
-                  ),
-                ),
-              )
-            else ...[
-              _InventoryToolbar(controller: controller),
-              const SizedBox(height: 14),
-              _InventoryGrid(controller: controller),
-            ],
+    // 外壳已提供内容井宽度（1064px）与左右内边距，
+    // 页面直接铺满主栏 —— 再套一层 Center + contentMax 会让内容缩成半幅。
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
+      children: [
+        WikiPageHeader(
+          title: '背包',
+          breadcrumb: const ['SR EDITOR', '背包'],
+          icon: PixelIcons.bag,
+          tags: [
+            if (controller.hasSave)
+              PixelBadge(
+                '${controller.inventoryTotal} / $sr1InventorySlots',
+                tone: PixelBadgeTone.neutral,
+              ),
           ],
+          actions: const [Sr1SaveQuickActions()],
         ),
-      ),
+        if (!controller.hasSave)
+          PixelPanel(
+            title: '尚未载入存档',
+            icon: PixelIcons.warning,
+            accent: p.accent,
+            child: Text(
+              '先导入存档才能查看背包。',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: p.inkSoft,
+              ),
+            ),
+          )
+        else ...[
+          _InventoryToolbar(controller: controller),
+          const SizedBox(height: 14),
+          _InventoryGrid(controller: controller),
+        ],
+          ],
     );
   }
 }
@@ -113,7 +110,7 @@ class _InventoryGrid extends StatelessWidget {
       accent: p.accent,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final cols = constraints.maxWidth >= 820
+          final cols = constraints.maxWidth >= 640
               ? 5
               : (constraints.maxWidth >= 620
                   ? 4

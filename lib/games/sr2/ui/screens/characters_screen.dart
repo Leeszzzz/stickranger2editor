@@ -52,100 +52,97 @@ class _CharactersScreenState extends State<CharactersScreen> {
       );
     }
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: PixelLayout.contentMax),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
-          children: [
-            WikiPageHeader(
-              title: '角色档案',
-              breadcrumb: const ['SR2 EDITOR', '角色档案'],
-              icon: PixelIcons.person,
-              tags: [
-                PixelBadge(
-                  '角色 ${_char + 1}',
-                  tone: PixelBadgeTone.ink,
-                  icon: _charIcons[_char],
-                ),
-                PixelBadge(
-                  'HP ${controller.currentHp(_char)}',
-                  tone: PixelBadgeTone.danger,
-                ),
-                PixelBadge(
-                  '技能点 ${controller.skillPoint(_char)}',
-                  tone: PixelBadgeTone.link,
-                ),
-              ],
-            
-              actions: const [SaveQuickActions()],
+    // 外壳已提供内容井宽度（1064px）与左右内边距，
+    // 页面直接铺满主栏 —— 再套一层 Center + contentMax 会让内容缩成半幅。
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
+      children: [
+        WikiPageHeader(
+          title: '角色档案',
+          breadcrumb: const ['SR2 EDITOR', '角色档案'],
+          icon: PixelIcons.person,
+          tags: [
+            PixelBadge(
+              '角色 ${_char + 1}',
+              tone: PixelBadgeTone.ink,
+              icon: _charIcons[_char],
             ),
-            PixelTabs(
-              selected: _char,
-              onChanged: (i) => setState(() => _char = i),
-              tabs: [
-                for (var i = 0; i < 4; i++)
-                  PixelTab('角色 ${i + 1}', icon: _charIcons[i]),
-              ],
+            PixelBadge(
+              'HP ${controller.currentHp(_char)}',
+              tone: PixelBadgeTone.danger,
             ),
-            const SizedBox(height: 16),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 160),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeIn,
-              layoutBuilder: (currentChild, previousChildren) => Stack(
-                alignment: Alignment.topCenter,
-                children: [...previousChildren, ?currentChild],
-              ),
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.008),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: Column(
-                key: ValueKey(_char),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final twoCol = constraints.maxWidth >= 720;
-                      final basic = _BasicPanel(
-                        controller: controller,
-                        char: _char,
-                      );
-                      final stats = _WeaponStatsPanel(
-                        controller: controller,
-                        char: _char,
-                      );
-                      if (!twoCol) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [basic, const SizedBox(height: 16), stats],
-                        );
-                      }
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: basic),
-                          const SizedBox(width: 16),
-                          Expanded(child: stats),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  _EquipmentPanel(controller: controller, char: _char),
-                ],
-              ),
+            PixelBadge(
+              '技能点 ${controller.skillPoint(_char)}',
+              tone: PixelBadgeTone.link,
             ),
           ],
+        
+          actions: const [SaveQuickActions()],
         ),
-      ),
+        PixelTabs(
+          selected: _char,
+          onChanged: (i) => setState(() => _char = i),
+          tabs: [
+            for (var i = 0; i < 4; i++)
+              PixelTab('角色 ${i + 1}', icon: _charIcons[i]),
+          ],
+        ),
+        const SizedBox(height: 16),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 160),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeIn,
+          layoutBuilder: (currentChild, previousChildren) => Stack(
+            alignment: Alignment.topCenter,
+            children: [...previousChildren, ?currentChild],
+          ),
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.008),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: Column(
+            key: ValueKey(_char),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final twoCol = constraints.maxWidth >= 620;
+                  final basic = _BasicPanel(
+                    controller: controller,
+                    char: _char,
+                  );
+                  final stats = _WeaponStatsPanel(
+                    controller: controller,
+                    char: _char,
+                  );
+                  if (!twoCol) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [basic, const SizedBox(height: 16), stats],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: basic),
+                      const SizedBox(width: 16),
+                      Expanded(child: stats),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              _EquipmentPanel(controller: controller, char: _char),
+            ],
+          ),
+        ),
+          ],
     );
   }
 }
@@ -376,7 +373,7 @@ class _SlotTileState extends State<_SlotTile> {
         transform: Matrix4.translationValues(0, _hover ? -1 : 0, 0),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: _hover ? p.panelAlt : p.paperAlt,
+          color: _hover ? p.panelAlt : p.panel,
           border: Border.all(
             color: _hover ? p.accent : p.border,
             width: PixelSize.border,

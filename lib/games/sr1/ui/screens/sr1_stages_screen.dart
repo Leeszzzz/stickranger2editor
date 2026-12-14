@@ -21,45 +21,42 @@ class Sr1StagesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Sr1Scope.watch(context);
     final p = PixelPalette.of(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: PixelLayout.contentMax),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
-          children: [
-            WikiPageHeader(
-              title: '关卡进度',
-              breadcrumb: const ['SR EDITOR', '关卡进度'],
-              icon: PixelIcons.trophy,
-              tags: [
-                if (controller.hasSave)
-                  PixelBadge(
-                    '${controller.clearedStageCount} / $sr1StageCount',
-                    tone: PixelBadgeTone.neutral,
-                  ),
-              ],
-              actions: const [Sr1SaveQuickActions()],
-            ),
-            if (!controller.hasSave)
-              PixelPanel(
-                title: '尚未载入存档',
-                icon: PixelIcons.warning,
-                accent: p.accent,
-                child: Text(
-                  '先导入存档才能编辑关卡进度。',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: p.inkSoft,
-                  ),
-                ),
-              )
-            else ...[
-              _GatePanel(controller: controller),
-              const SizedBox(height: 14),
-              _StageGrid(controller: controller),
-            ],
+    // 外壳已提供内容井宽度（1064px）与左右内边距，
+    // 页面直接铺满主栏 —— 再套一层 Center + contentMax 会让内容缩成半幅。
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
+      children: [
+        WikiPageHeader(
+          title: '关卡进度',
+          breadcrumb: const ['SR EDITOR', '关卡进度'],
+          icon: PixelIcons.trophy,
+          tags: [
+            if (controller.hasSave)
+              PixelBadge(
+                '${controller.clearedStageCount} / $sr1StageCount',
+                tone: PixelBadgeTone.neutral,
+              ),
           ],
+          actions: const [Sr1SaveQuickActions()],
         ),
-      ),
+        if (!controller.hasSave)
+          PixelPanel(
+            title: '尚未载入存档',
+            icon: PixelIcons.warning,
+            accent: p.accent,
+            child: Text(
+              '先导入存档才能编辑关卡进度。',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: p.inkSoft,
+              ),
+            ),
+          )
+        else ...[
+          _GatePanel(controller: controller),
+          const SizedBox(height: 14),
+          _StageGrid(controller: controller),
+        ],
+          ],
     );
   }
 }
@@ -153,7 +150,7 @@ class _StageGrid extends StatelessWidget {
       accent: p.accent,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final cols = constraints.maxWidth >= 900
+          final cols = constraints.maxWidth >= 660
               ? 4
               : (constraints.maxWidth >= 640
                   ? 3
@@ -197,7 +194,7 @@ class _StageTile extends StatelessWidget {
 
     final bg = cleared
         ? p.accentSoft
-        : (unlocked ? p.panel : p.paperAlt);
+        : (unlocked ? p.panel : p.panel);
     return InkWell(
       onTap: () => _toggle(context, unlocked, cleared),
       mouseCursor: SystemMouseCursors.click,

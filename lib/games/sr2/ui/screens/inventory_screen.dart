@@ -133,15 +133,15 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 24, 0),
+              padding: const EdgeInsets.fromLTRB(4, 0, 12, 0),
               sliver: SliverToBoxAdapter(
                 child: _TableHeader(
-                  compact: MediaQuery.sizeOf(context).width < 760,
+                  compact: MediaQuery.sizeOf(context).width < 560,
                 ),
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 24, 20),
+              padding: const EdgeInsets.fromLTRB(4, 0, 12, 20),
               sliver: SliverList.builder(
                 itemCount: filtered.length,
                 itemBuilder: (context, i) => _InventoryRow(
@@ -151,7 +151,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 24, 40),
+              padding: const EdgeInsets.fromLTRB(4, 0, 12, 40),
               sliver: SliverToBoxAdapter(
                 child: filtered.isEmpty
                     ? PixelPanel(
@@ -448,7 +448,9 @@ class _InventoryRowState extends State<_InventoryRow> {
     final stats = catalog.itemStats(widget.itemId);
     final name = catalog.itemName(widget.itemId);
     final countLabel = 'Lv.$count';
-    final compact = MediaQuery.sizeOf(context).width < 760;
+    // 用屏幕宽度判定即可：右栏出现时主栏 ~740px，仍高于 640 的紧凑阈值，
+    // 但完整的属性串（AT/AGI/RANGE/Lv.cap）在 740px 下刚好放得下。
+    final compact = MediaQuery.sizeOf(context).width < 560;
     final showStats = stats != null && stats.atMax > 0;
 
     return InkWell(

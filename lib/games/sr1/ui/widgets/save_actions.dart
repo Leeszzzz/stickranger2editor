@@ -125,7 +125,7 @@ Future<String?> sr1ExportWithDialog(BuildContext context) async {
           height: 120,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: p.paperAlt,
+            color: p.panel,
             border: Border.all(color: p.border, width: PixelSize.border),
           ),
           child: SingleChildScrollView(

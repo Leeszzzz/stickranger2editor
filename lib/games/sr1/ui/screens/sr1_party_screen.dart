@@ -23,41 +23,38 @@ class Sr1PartyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Sr1Scope.watch(context);
     final p = PixelPalette.of(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: PixelLayout.contentMax),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
-          children: [
-            WikiPageHeader(
-              title: '队伍',
-              breadcrumb: const ['SR EDITOR', '队伍'],
-              icon: PixelIcons.person,
-              actions: const [Sr1SaveQuickActions()],
-            ),
-            if (!controller.hasSave)
-              PixelPanel(
-                title: '尚未载入存档',
-                icon: PixelIcons.warning,
-                accent: p.accent,
-                child: Text(
-                  '先导入存档才能编辑队伍。',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: p.inkSoft,
-                  ),
-                ),
-              )
-            else ...[
-              _PointPoolBar(controller: controller),
-              const SizedBox(height: 16),
-              for (var ch = 0; ch < sr1PartySize; ch++) ...[
-                _CharacterCard(controller: controller, index: ch),
-                const SizedBox(height: 14),
-              ],
-            ],
-          ],
+    // 外壳已提供内容井宽度（1064px）与左右内边距，
+    // 页面直接铺满主栏 —— 再套一层 Center + contentMax 会让内容缩成半幅。
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
+      children: [
+        WikiPageHeader(
+          title: '队伍',
+          breadcrumb: const ['SR EDITOR', '队伍'],
+          icon: PixelIcons.person,
+          actions: const [Sr1SaveQuickActions()],
         ),
-      ),
+        if (!controller.hasSave)
+          PixelPanel(
+            title: '尚未载入存档',
+            icon: PixelIcons.warning,
+            accent: p.accent,
+            child: Text(
+              '先导入存档才能编辑队伍。',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: p.inkSoft,
+              ),
+            ),
+          )
+        else ...[
+          _PointPoolBar(controller: controller),
+          const SizedBox(height: 16),
+          for (var ch = 0; ch < sr1PartySize; ch++) ...[
+            _CharacterCard(controller: controller, index: ch),
+            const SizedBox(height: 14),
+          ],
+        ],
+          ],
     );
   }
 }
@@ -134,10 +131,9 @@ class _CharacterCard extends StatelessWidget {
       title: '角色 ${index + 1} · $jobName',
       icon: PixelIcons.person,
       accent: p.accent,
-      grassSeed: index * 37,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 780;
+          final wide = constraints.maxWidth >= 620;
           final statsPanel = _StatsBlock(
             controller: controller,
             index: index,
@@ -461,7 +457,7 @@ class _WeaponSlot extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         decoration: BoxDecoration(
-          color: p.paperAlt,
+          color: p.panel,
           border: Border.all(color: p.border.withValues(alpha: 0.5)),
         ),
         child: Row(

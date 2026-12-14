@@ -94,81 +94,78 @@ class OverviewScreen extends StatelessWidget {
       for (var i = 0; i < 128; i++) controller.monsterState(i),
     ].where((v) => v > 0).length;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: PixelLayout.contentMax),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
-          children: [
-            WikiPageHeader(
-              title: '总览',
-              breadcrumb: const ['SR2 EDITOR', '总览'],
-              icon: PixelIcons.grid,
-              tags: [
-                PixelBadge(
-                  'User ID ${controller.userId}',
-                  tone: PixelBadgeTone.neutral,
-                ),
-                PixelBadge(
-                  '${controller.partyCount} 人队伍',
-                  tone: PixelBadgeTone.link,
-                ),
-                PixelBadge(catalog.sourceLabel, tone: PixelBadgeTone.accent),
-              ],
-            
-              actions: const [SaveQuickActions()],
+    // 外壳已提供内容井宽度（1064px）与左右内边距，
+    // 页面直接铺满主栏 —— 再套一层 Center + contentMax 会让内容缩成半幅。
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
+      children: [
+        WikiPageHeader(
+          title: '总览',
+          breadcrumb: const ['SR2 EDITOR', '总览'],
+          icon: PixelIcons.grid,
+          tags: [
+            PixelBadge(
+              'User ID ${controller.userId}',
+              tone: PixelBadgeTone.neutral,
             ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 900;
-                final main = Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _StatGrid(
-                      controller: controller,
-                      onEdit: (title, value, max, onSet, maxLabel) =>
-                          _editValue(
-                            context,
-                            title: title,
-                            value: value,
-                            max: max,
-                            onSet: onSet,
-                            quickMaxLabel: maxLabel,
-                          ),
-                    ),
-                    const SizedBox(height: 16),
-                    _PartyPanel(controller: controller),
-                    const SizedBox(height: 16),
-                    _ProgressPanel(
-                      stages: unlockedStages,
-                      achievements: achievements,
-                      medals: medals,
-                      monsters: monsters,
-                    ),
-                    const SizedBox(height: 16),
-                    _QuickActions(controller: controller),
-                  ],
-                );
-                final side = _ArchiveInfobox(controller: controller);
-                if (!wide) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [main, const SizedBox(height: 16), side],
-                  );
-                }
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 7, child: main),
-                    const SizedBox(width: 16),
-                    SizedBox(width: 300, child: side),
-                  ],
-                );
-              },
+            PixelBadge(
+              '${controller.partyCount} 人队伍',
+              tone: PixelBadgeTone.link,
             ),
+            PixelBadge(catalog.sourceLabel, tone: PixelBadgeTone.accent),
           ],
+        
+          actions: const [SaveQuickActions()],
         ),
-      ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 660;
+            final main = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _StatGrid(
+                  controller: controller,
+                  onEdit: (title, value, max, onSet, maxLabel) =>
+                      _editValue(
+                        context,
+                        title: title,
+                        value: value,
+                        max: max,
+                        onSet: onSet,
+                        quickMaxLabel: maxLabel,
+                      ),
+                ),
+                const SizedBox(height: 16),
+                _PartyPanel(controller: controller),
+                const SizedBox(height: 16),
+                _ProgressPanel(
+                  stages: unlockedStages,
+                  achievements: achievements,
+                  medals: medals,
+                  monsters: monsters,
+                ),
+                const SizedBox(height: 16),
+                _QuickActions(controller: controller),
+              ],
+            );
+            final side = _ArchiveInfobox(controller: controller);
+            if (!wide) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [main, const SizedBox(height: 16), side],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 7, child: main),
+                const SizedBox(width: 16),
+                SizedBox(width: 300, child: side),
+              ],
+            );
+          },
+        ),
+          ],
     );
   }
 }

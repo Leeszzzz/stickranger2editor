@@ -182,79 +182,76 @@ class _DataScreenState extends State<DataScreen> {
     final catalog = controller.catalog;
     final isOverride = catalog.sourceLabel == '官网更新';
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: PixelLayout.contentMax),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
-          children: [
-            WikiPageHeader(
-              title: '数据源',
-              breadcrumb: const ['SR2 EDITOR', '数据源'],
-              icon: PixelIcons.book,
-              tags: [
-                PixelBadge(
-                  '来源：${catalog.sourceLabel}',
-                  tone: isOverride
-                      ? PixelBadgeTone.accent
-                      : PixelBadgeTone.neutral,
-                ),
-                if (isOverride && deps.repository.updatedAtLabel != null)
-                  PixelBadge(
-                    '更新于 ${deps.repository.updatedAtLabel}',
-                    tone: PixelBadgeTone.link,
-                  ),
-                const PixelBadge(
-                  '离线可用',
-                  tone: PixelBadgeTone.success,
-                  dot: true,
-                ),
-              ],
-            
-              actions: const [SaveQuickActions()],
+    // 外壳已提供内容井宽度（1064px）与左右内边距，
+    // 页面直接铺满主栏 —— 再套一层 Center + contentMax 会让内容缩成半幅。
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
+      children: [
+        WikiPageHeader(
+          title: '数据源',
+          breadcrumb: const ['SR2 EDITOR', '数据源'],
+          icon: PixelIcons.book,
+          tags: [
+            PixelBadge(
+              '来源：${catalog.sourceLabel}',
+              tone: isOverride
+                  ? PixelBadgeTone.accent
+                  : PixelBadgeTone.neutral,
             ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final wide = constraints.maxWidth >= 900;
-                final main = Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _DataOverviewPanel(catalog: catalog),
-                    const SizedBox(height: 16),
-                    _UpdatePanel(
-                      updating: _updating,
-                      isOverride: isOverride,
-                      onUpdate: _updateFromOfficial,
-                      onRestore: isOverride ? _restoreBuiltin : null,
-                    ),
-                    const SizedBox(height: 16),
-                    _AboutPanel(onBilibili: () => _launchBilibili(context)),
-                  ],
-                );
-                final side = _DataInfobox(
-                  catalog: catalog,
-                  isOverride: isOverride,
-                  updatedAt: deps.repository.updatedAtLabel,
-                );
-                if (!wide) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [main, const SizedBox(height: 16), side],
-                  );
-                }
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 7, child: main),
-                    const SizedBox(width: 16),
-                    SizedBox(width: 300, child: side),
-                  ],
-                );
-              },
+            if (isOverride && deps.repository.updatedAtLabel != null)
+              PixelBadge(
+                '更新于 ${deps.repository.updatedAtLabel}',
+                tone: PixelBadgeTone.link,
+              ),
+            const PixelBadge(
+              '离线可用',
+              tone: PixelBadgeTone.success,
+              dot: true,
             ),
           ],
+        
+          actions: const [SaveQuickActions()],
         ),
-      ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 660;
+            final main = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _DataOverviewPanel(catalog: catalog),
+                const SizedBox(height: 16),
+                _UpdatePanel(
+                  updating: _updating,
+                  isOverride: isOverride,
+                  onUpdate: _updateFromOfficial,
+                  onRestore: isOverride ? _restoreBuiltin : null,
+                ),
+                const SizedBox(height: 16),
+                _AboutPanel(onBilibili: () => _launchBilibili(context)),
+              ],
+            );
+            final side = _DataInfobox(
+              catalog: catalog,
+              isOverride: isOverride,
+              updatedAt: deps.repository.updatedAtLabel,
+            );
+            if (!wide) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [main, const SizedBox(height: 16), side],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 7, child: main),
+                const SizedBox(width: 16),
+                SizedBox(width: 300, child: side),
+              ],
+            );
+          },
+        ),
+          ],
     );
   }
 }
@@ -294,7 +291,7 @@ class _DataOverviewPanel extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: p.paperAlt,
+                          color: p.panel,
                           border: Border.all(color: p.border, width: 1),
                         ),
                         child: Row(
@@ -516,7 +513,7 @@ class _DataInfobox extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: p.paperAlt,
+              color: p.panel,
               border: Border.all(color: p.border, width: 1),
             ),
             child: Column(

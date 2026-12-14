@@ -101,27 +101,15 @@ class _StatCardState extends State<StatCard> {
       hoverColor: Colors.transparent,
       splashFactory: NoSplash.splashFactory,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
+        duration: const Duration(milliseconds: 90),
         curve: Curves.easeOut,
-        transform: Matrix4.translationValues(
-          _hover ? -2 : 0,
-          _hover ? -2 : 0,
-          0,
-        ),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: _hover ? p.panelAlt : p.panel,
+          color: _hover ? p.accentSoft : p.panel,
           border: Border.all(
-            color: _hover ? p.accent : p.border,
+            color: _hover ? p.accentDeep : p.inkFaint,
             width: PixelSize.border,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: p.shadow,
-              offset: Offset(_hover ? 6 : 4, _hover ? 6 : 4),
-              blurRadius: 0,
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,7 +123,7 @@ class _StatCardState extends State<StatCard> {
                   color: widget.color,
                   accent: widget.color,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
                 Text(
                   widget.label,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -146,14 +134,14 @@ class _StatCardState extends State<StatCard> {
                 const Spacer(),
                 if (widget.onTap != null)
                   Text(
-                    _hover ? '编辑 →' : '编辑',
+                    _hover ? '编辑 >' : '编辑',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: _hover ? p.accentDeep : p.inkFaint,
+                      color: _hover ? p.link : p.inkFaint,
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             if (widget.numericValue != null)
               AnimatedNumberText(
                 value: widget.numericValue!,
@@ -163,7 +151,7 @@ class _StatCardState extends State<StatCard> {
             else
               Text(widget.value, style: valueStyle),
             if (widget.max != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 '上限 ${widget.max}',
                 style: theme.textTheme.bodySmall?.copyWith(color: p.inkFaint),
@@ -366,7 +354,7 @@ class EmptyState extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
           child: PixelPanel(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -377,35 +365,33 @@ class EmptyState extends StatelessWidget {
                   builder: (context, scale, child) =>
                       Transform.scale(scale: scale, child: child),
                   child: Container(
-                    width: 96,
-                    height: 96,
+                    width: 80,
+                    height: 80,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: p.panelAlt,
                       border: Border.all(
-                        color: p.border,
+                        color: p.inkFaint,
                         width: PixelSize.border,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: p.shadow,
-                          offset: const Offset(4, 4),
-                          blurRadius: 0,
-                        ),
-                      ],
                     ),
-                    child: PixelGlyph(icon, size: 64),
+                    child: PixelGlyph(
+                      icon,
+                      size: 48,
+                      color: p.accentDeep,
+                      accent: p.accent,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 Text(
-                  'NO DATA',
+                  '- NO DATA -',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: p.accentDeep,
-                    letterSpacing: 3,
+                    letterSpacing: 2,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   message,
                   textAlign: TextAlign.center,
@@ -415,7 +401,7 @@ class EmptyState extends StatelessWidget {
                   ),
                 ),
                 if (actionLabel != null && onAction != null) ...[
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   PixelButton(
                     label: actionLabel!,
                     icon: PixelIcons.save,

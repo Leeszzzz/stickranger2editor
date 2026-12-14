@@ -29,9 +29,14 @@ class ItemIcon extends StatelessWidget {
         iconIndex != null && kAvailableIconIndices.contains(iconIndex);
     final dmg = stats?.damageType ?? 'Physical';
     final dmgColor = Color(damageTypeColors[dmg] ?? 0xFF8B949E);
+    // 有贴图时用黑底 —— 游戏里物品图就是叠在黑色画面上渲染的，
+    // 半透明边缘在黑底上才不会出现灰边；伤害属性色移到描边上区分。
     final frame = BoxDecoration(
-      color: Color.alphaBlend(dmgColor.withValues(alpha: 0.12), p.paperAlt),
-      border: Border.all(color: p.border, width: 2),
+      color: hasAsset ? const Color(0xFF000000) : p.panelAlt,
+      border: Border.all(
+        color: hasAsset ? dmgColor : p.inkFaint,
+        width: 1,
+      ),
     );
 
     if (hasAsset) {
@@ -39,10 +44,12 @@ class ItemIcon extends StatelessWidget {
           stats != null && stats.color > 0 && stats.color != 0xFFFFFF
           ? Color(0xFF000000 | stats.color)
           : null;
+      // scale: 1 让素材按原始像素比绘制，不被当作 1x 位图再缩下去。
       Widget img = Image.asset(
         iconAssetPath(iconIndex),
-        width: size * 0.74,
-        height: size * 0.74,
+        width: size * 0.78,
+        height: size * 0.78,
+        scale: 1.0,
         filterQuality: FilterQuality.none,
         fit: BoxFit.contain,
       );
@@ -73,7 +80,7 @@ class ItemIcon extends StatelessWidget {
           : frame.copyWith(
               color: Color.alphaBlend(
                 catColor.withValues(alpha: 0.18),
-                p.paperAlt,
+                p.panel,
               ),
             ),
       child: empty

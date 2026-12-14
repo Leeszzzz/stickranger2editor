@@ -201,7 +201,7 @@ class _ItemTileState extends State<_ItemTile> {
         transform: Matrix4.translationValues(0, _hover ? -1 : 0, 0),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
         decoration: BoxDecoration(
-          color: _hover ? p.accentSoft : p.paperAlt,
+          color: _hover ? p.accentSoft : p.panel,
           border: Border.all(color: _hover ? p.accent : p.border, width: 1),
         ),
         child: Row(

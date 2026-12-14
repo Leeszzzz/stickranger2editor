@@ -541,7 +541,7 @@ class _AchievementMedal extends StatelessWidget {
       height: 30,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: completed ? p.accentSoft : p.paperAlt,
+        color: completed ? p.accentSoft : p.panel,
         border: Border.all(color: completed ? p.accentDeep : p.border, width: 1),
       ),
       child: content,
@@ -656,7 +656,7 @@ class _MedalRow extends StatelessWidget {
             height: 34,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: unlocked ? p.accentSoft : p.paperAlt,
+              color: unlocked ? p.accentSoft : p.panel,
               border: Border.all(
                 color: unlocked ? p.accentDeep : p.border,
                 width: PixelSize.border,
@@ -723,7 +723,7 @@ class _OnigiriTab extends StatelessWidget {
             height: 30,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: p.paperAlt,
+              color: p.panel,
               border: Border.all(color: p.border, width: 1),
             ),
             child: Image.asset(
@@ -856,7 +856,7 @@ class _MonsterTileState extends State<_MonsterTile> {
         transform: Matrix4.translationValues(0, _hover ? -1 : 0, 0),
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
         decoration: BoxDecoration(
-          color: state == 0 ? p.paperAlt : p.panel,
+          color: state == 0 ? p.panel : p.panel,
           border: Border.all(
             color: _hover
                 ? p.accent

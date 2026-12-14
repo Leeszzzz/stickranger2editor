@@ -21,63 +21,60 @@ class Sr1OverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Sr1Scope.watch(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: PixelLayout.contentMax),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
-          children: [
-            const WikiPageHeader(
-              title: '总览',
-              breadcrumb: ['SR EDITOR', '总览'],
-              icon: PixelIcons.grid,
-            ),
-            if (!controller.hasSave)
-              _EmptyState()
-            else ...[
-              _StatStrip(controller: controller),
-              const SizedBox(height: 16),
-              if (controller.hasRepair || !controller.pointsBalanced)
-                _RepairNotice(controller: controller),
-              if (controller.hasRepair || !controller.pointsBalanced)
-                const SizedBox(height: 16),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 900;
-                  final left = Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _ProgressPanel(controller: controller),
-                      const SizedBox(height: 16),
-                      _QuickPanel(controller: controller),
-                    ],
-                  );
-                  final right = Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _RulesPanel(controller: controller),
-                    ],
-                  );
-                  if (!wide) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [left, const SizedBox(height: 16), right],
-                    );
-                  }
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 7, child: left),
-                      const SizedBox(width: 16),
-                      SizedBox(width: 320, child: right),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ],
+    // 外壳已提供内容井宽度（1064px）与左右内边距，
+    // 页面直接铺满主栏 —— 再套一层 Center + contentMax 会让内容缩成半幅。
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 24, 40),
+      children: [
+        const WikiPageHeader(
+          title: '总览',
+          breadcrumb: ['SR EDITOR', '总览'],
+          icon: PixelIcons.grid,
         ),
-      ),
+        if (!controller.hasSave)
+          _EmptyState()
+        else ...[
+          _StatStrip(controller: controller),
+          const SizedBox(height: 16),
+          if (controller.hasRepair || !controller.pointsBalanced)
+            _RepairNotice(controller: controller),
+          if (controller.hasRepair || !controller.pointsBalanced)
+            const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 660;
+              final left = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ProgressPanel(controller: controller),
+                  const SizedBox(height: 16),
+                  _QuickPanel(controller: controller),
+                ],
+              );
+              final right = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _RulesPanel(controller: controller),
+                ],
+              );
+              if (!wide) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [left, const SizedBox(height: 16), right],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 7, child: left),
+                  const SizedBox(width: 16),
+                  SizedBox(width: 320, child: right),
+                ],
+              );
+            },
+          ),
+        ],
+          ],
     );
   }
 }
@@ -167,7 +164,7 @@ class _StatStrip extends StatelessWidget {
     ];
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cols = constraints.maxWidth >= 860
+        final cols = constraints.maxWidth >= 640
             ? 4
             : (constraints.maxWidth >= 460 ? 2 : 1);
         final gap = 12.0;

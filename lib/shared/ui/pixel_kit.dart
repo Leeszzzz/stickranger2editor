@@ -1,4 +1,12 @@
-/// 像素百科组件库：硬边框面板、像素按钮、表格、标签页、滑块、对话框。
+/// 组件库：对齐 dan-ball.jp 官网形制的面板、按钮、表格、标签页、滑块、对话框。
+///
+/// 形制要点取自官网 `style.css`：
+/// - 分隔靠 **1px 砖红细线**（`.si_ttl{border-bottom:1px solid #75120B}`），
+///   不靠投影与粗黑框；
+/// - 按钮是 **99px 圆角胶囊**（`.bt_v{border-radius:14px}` / `.wel_e{99px}`），
+///   悬停时反色描边（`background:#0000;color:#711`）；
+/// - 标题 **不加粗放大**，官网 `.si_ttl` 与 `.bttl` 都是 12px bold，
+///   靠 `- 文本 -` 这类装饰字符区分层级。
 library;
 
 import 'package:flutter/material.dart';
@@ -14,15 +22,17 @@ abstract final class PixelLayout {
   /// 双栏内容断点。
   static const twoColumn = 720.0;
 
-  static const contentMax = 1080.0;
-  static const gutter = 20.0;
-  static const gutterCompact = 12.0;
+  /// 内容最大宽度，对齐官网 `max-width:1064px`。
+  static const contentMax = PixelSize.siteMaxWidth;
+  static const gutter = 16.0;
+  static const gutterCompact = 10.0;
 }
 
-/// 页面底纹：纯泥土底色 + 极淡的土粒与碎石。
+/// 页面底纹：官方米色纸 + 极淡的纸纹噪点。
 ///
-/// 草皮不画在背景上 —— 它属于「每个面板的横切面」（见 [PixelGrassEdge]），
-/// 背景只提供土壤质感，保证正文阅读时不被图案干扰。
+/// 官网 `body` 是纯 `#ECE4D1`；这里只加一层几乎看不见的 2px 棋盘噪点，
+/// 避免大面积纯色在滚动时显得发飘。图案对比度刻意压到 ~2%，
+/// 正文阅读不受干扰。
 class PixelPaperBackground extends StatelessWidget {
   const PixelPaperBackground({super.key, required this.child});
 
@@ -32,26 +42,26 @@ class PixelPaperBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = PixelPalette.of(context);
     return CustomPaint(
-      painter: _SoilPainter(
+      painter: _PaperPainter(
         base: p.paper,
-        soilDark: Color.lerp(p.paper, p.border, 0.06)!,
-        soilLight: Color.lerp(p.paper, Colors.white, 0.06)!,
+        speckDark: Color.lerp(p.paper, p.ink, 0.030)!,
+        speckLight: Color.lerp(p.paper, Colors.white, 0.055)!,
       ),
       child: child,
     );
   }
 }
 
-class _SoilPainter extends CustomPainter {
-  const _SoilPainter({
+class _PaperPainter extends CustomPainter {
+  const _PaperPainter({
     required this.base,
-    required this.soilDark,
-    required this.soilLight,
+    required this.speckDark,
+    required this.speckLight,
   });
 
   final Color base;
-  final Color soilDark;
-  final Color soilLight;
+  final Color speckDark;
+  final Color speckLight;
 
   /// 确定性伪随机，保证同一位置图案稳定，不随重绘跳动。
   int _hash(int x, int y, int salt) {
@@ -65,28 +75,25 @@ class _SoilPainter extends CustomPainter {
     final paint = Paint()..isAntiAlias = false;
     canvas.drawRect(Offset.zero & size, paint..color = base);
 
-    // 4px 网格上稀疏撒土粒，对比极低，只为避免大面积纯色显得扁平。
-    const cell = 4.0;
+    // 2px 格子上的稀疏纸纹，只用来打破纯色，不构成可辨识图案。
+    const cell = 2.0;
     final cols = (size.width / cell).ceil() + 1;
     final rows = (size.height / cell).ceil() + 1;
     for (var gy = 0; gy < rows; gy++) {
       for (var gx = 0; gx < cols; gx++) {
-        final r = _hash(gx, gy, 7);
-        if (r % 17 != 0) continue;
-        paint.color = (r >> 3) % 2 == 0 ? soilDark : soilLight;
-        canvas.drawRect(
-          Rect.fromLTWH(gx * cell, gy * cell, cell, cell),
-          paint,
-        );
+        final r = _hash(gx, gy, 11);
+        if (r % 9 != 0) continue;
+        paint.color = (r >> 3) % 2 == 0 ? speckDark : speckLight;
+        canvas.drawRect(Rect.fromLTWH(gx * cell, gy * cell, cell, cell), paint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_SoilPainter oldDelegate) =>
+  bool shouldRepaint(_PaperPainter oldDelegate) =>
       oldDelegate.base != base ||
-      oldDelegate.soilDark != soilDark ||
-      oldDelegate.soilLight != soilLight;
+      oldDelegate.speckDark != speckDark ||
+      oldDelegate.speckLight != speckLight;
 }
 
 /// 页面 / 页签切换时的淡入与轻微上移。
@@ -143,101 +150,14 @@ class PixelPageSwitcher extends StatelessWidget {
 // 面板
 // ============================================================================
 
-/// 像素面板：2px 墨线 + 4px 硬投影 + 可选表头。
-/// 草方块横切面的顶部草皮：一条参差的绿色草脊。
+/// 面板：1px 砖红细框 + 深红表头条。
 ///
-/// 每 12px 一列，列高在 2..7px 间由确定性伪随机决定，形成锯齿状起伏；
-/// 草脊下方再压 2px 深的草根色，模拟草皮与泥土的交界。
-/// 宽度随父容器铺满，因此直接放在面板标题栏的最上方即可。
-class PixelGrassEdge extends StatelessWidget {
-  const PixelGrassEdge({
-    super.key,
-    this.height = 8,
-    this.seed = 0,
-  });
-
-  /// 草脊可达的最大高度（实际每列在此范围内起伏）。
-  final double height;
-
-  /// 每个面板可用不同 seed 让草脊形态各异，避免整齐重复。
-  final int seed;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = PixelPalette.of(context);
-    return SizedBox(
-      height: height,
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _GrassEdgePainter(
-          // 草色向面板底色靠拢，避免在土色界面上过于跳出。
-          top: Color.lerp(p.accent, p.panelAlt, 0.28)!,
-          light: Color.lerp(p.accent, Colors.white, 0.10)!,
-          root: Color.lerp(p.accentDeep, p.panelAlt, 0.55)!,
-          seed: seed,
-        ),
-      ),
-    );
-  }
-}
-
-class _GrassEdgePainter extends CustomPainter {
-  const _GrassEdgePainter({
-    required this.top,
-    required this.light,
-    required this.root,
-    required this.seed,
-  });
-
-  final Color top;
-  final Color light;
-  final Color root;
-  final int seed;
-
-  int _hash(int x, int salt) {
-    var h = x * 374761393 ^ salt * 668265263 ^ seed * 2147483647;
-    h = (h ^ (h >> 13)) * 1274126177;
-    return (h ^ (h >> 16)) & 0x7fffffff;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..isAntiAlias = false;
-    const colW = 4.0;
-    final cols = (size.width / colW).ceil();
-    // 档位总数：整条高度按 colW 切分，草能在 1..maxSteps 档之间起伏。
-    final maxSteps = (size.height / colW).floor().clamp(1, 6);
-
-    // 草方块横切面：顶部齐平的草皮，底缘按列参差下垂。
-    for (var i = 0; i < cols; i++) {
-      final r = _hash(i, 1);
-      // 每列草皮厚度在 maxSteps 档内变化，相邻列自然形成锯齿。
-      final steps = 1 + (r % maxSteps);
-      final depth = (steps * colW).clamp(colW, size.height);
-
-      final x = i * colW;
-      // 从顶部 0 开始向下填充，顶部对齐、底部参差
-      paint.color = top;
-      canvas.drawRect(Rect.fromLTWH(x, 0, colW, depth), paint);
-
-      // 每列底缘压 2px 深色，作为草皮与泥土的交界线
-      paint.color = root;
-      canvas.drawRect(Rect.fromLTWH(x, depth - 2, colW, 2), paint);
-    }
-
-    // 整体顶面提亮 2px，模拟草皮受光的上表面
-    paint.color = light;
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, 2), paint);
-  }
-
-  @override
-  bool shouldRepaint(_GrassEdgePainter oldDelegate) =>
-      oldDelegate.top != top ||
-      oldDelegate.light != light ||
-      oldDelegate.root != root ||
-      oldDelegate.seed != seed;
-}
-
+/// 形制直接照搬官网两个结构：
+/// - 外框用 `.si_ttl{border-bottom:1px solid #75120B}` 的同色细线；
+/// - 表头用 `#sidefgm_b{background:#731008;color:#fff}` 的深红实心条。
+///
+/// 没有投影、没有斜面高光、没有草皮 —— 官网是纯扁平排版，
+/// 层级完全靠色块与 1px 细线表达。
 class PixelPanel extends StatelessWidget {
   const PixelPanel({
     super.key,
@@ -248,14 +168,12 @@ class PixelPanel extends StatelessWidget {
     this.iconWidget,
     this.trailing,
     this.padding,
-    this.shadow = true,
+    this.shadow = false,
     this.accent,
     this.headerColor,
     this.bodyColor,
     this.borderColor,
     this.dense = false,
-    this.grassTop = true,
-    this.grassSeed,
   });
 
   final Widget child;
@@ -265,31 +183,14 @@ class PixelPanel extends StatelessWidget {
   final Widget? iconWidget;
   final Widget? trailing;
   final EdgeInsetsGeometry? padding;
+
+  /// 保留参数：官网不用投影，默认关闭；只剩弹窗需要一丝分离感时才开。
   final bool shadow;
   final Color? accent;
   final Color? headerColor;
   final Color? bodyColor;
   final Color? borderColor;
   final bool dense;
-
-  /// 是否在标题栏顶部绘制草皮（草方块横切面）。无标题的面板不绘制。
-  final bool grassTop;
-
-  /// 草脊形态种子；为 null 时按标题文本自动派生，保证各面板草长势不同
-  /// 但同一面板在重建时保持一致。
-  final int? grassSeed;
-
-  int get _resolvedGrassSeed {
-    final manual = grassSeed;
-    if (manual != null) return manual;
-    final t = title;
-    if (t == null) return 0;
-    var h = 0;
-    for (var i = 0; i < t.length; i++) {
-      h = (h * 31 + t.codeUnitAt(i)) & 0x7fffffff;
-    }
-    return h;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -305,35 +206,11 @@ class PixelPanel extends StatelessWidget {
             ? [
                 BoxShadow(
                   color: p.shadow,
-                  offset: const Offset(
-                    PixelSize.shadowOffset,
-                    PixelSize.shadowOffset,
-                  ),
+                  offset: const Offset(2, 2),
                   blurRadius: 0,
                 ),
               ]
             : null,
-      ),
-      // 左上内高光 + 右下内阴影：模拟方块受光的斜面，比纯平面更有体积。
-      foregroundDecoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: Color.lerp(body, Colors.white, 0.30)!,
-            width: 2,
-          ),
-          left: BorderSide(
-            color: Color.lerp(body, Colors.white, 0.30)!,
-            width: 2,
-          ),
-          bottom: BorderSide(
-            color: Color.lerp(body, border, 0.34)!,
-            width: 2,
-          ),
-          right: BorderSide(
-            color: Color.lerp(body, border, 0.34)!,
-            width: 2,
-          ),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -341,77 +218,75 @@ class PixelPanel extends StatelessWidget {
         children: [
           if (hasHeader)
             Container(
-              decoration: BoxDecoration(
-                color: headerColor ?? p.panelAlt,
-                border: Border(
-                  bottom: BorderSide(color: border, width: PixelSize.border),
-                ),
+              color: headerColor ?? p.topBar,
+              padding: EdgeInsets.fromLTRB(
+                8,
+                dense ? 3 : 5,
+                trailing == null ? 8 : 4,
+                dense ? 3 : 5,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (grassTop)
-                    PixelGrassEdge(height: 12, seed: _resolvedGrassSeed),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      10,
-                      dense ? 6 : 8,
-                      trailing == null ? 10 : 6,
-                      dense ? 6 : 8,
-                    ),
-                    child: Row(
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (accent != null) ...[
-                    Container(width: 4, height: dense ? 16 : 24, color: accent),
-                    const SizedBox(width: 8),
-                  ],
+                  // 表头已是深红实心条，再叠竖色块会显脏 —— 官网也是纯文字。
                   if (iconWidget != null) ...[
                     iconWidget!,
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                   ] else if (icon != null) ...[
-                    PixelGlyph(icon!, size: dense ? 16 : 24),
-                    const SizedBox(width: 8),
+                    PixelGlyph(
+                      icon!,
+                      size: 16,
+                      color: p.topBarSoft,
+                      accent: p.accent,
+                    ),
+                    const SizedBox(width: 6),
                   ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        // 官网 `.si_ttl` / `.bttl` 都是 12px bold + `- 文本 -`，
+                        // 这里沿用同一手法：字不加粗放大，靠装饰字符分节。
                         Text(
-                          title!,
+                          '- $title -',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: dense
-                              ? Theme.of(context).textTheme.titleSmall
-                              : Theme.of(context).textTheme.titleLarge,
+                          style: TextStyle(
+                            fontFamily: PixelFont.family,
+                            fontFamilyFallback: PixelFont.fallback,
+                            fontSize: 12,
+                            height: 1.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.4,
+                            color: p.topBarInk,
+                          ),
                         ),
                         if (subtitle != null) ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 1),
                           Text(
                             subtitle!,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(color: p.inkSoft),
+                            style: TextStyle(
+                              fontFamily: PixelFont.family,
+                              fontFamilyFallback: PixelFont.fallback,
+                              fontSize: 12,
+                              height: 1.4,
+                              color: p.topBarSoft,
+                            ),
                           ),
                         ],
                       ],
                     ),
                   ),
                   if (trailing != null) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     trailing!,
                   ],
-                ],
-                    ),
-                  ),
                 ],
               ),
             ),
           Padding(
-            padding:
-                padding ?? EdgeInsets.all(dense ? 10 : (hasHeader ? 14 : 12)),
+            padding: padding ?? EdgeInsets.all(dense ? 8 : 10),
             child: child,
           ),
         ],
@@ -421,6 +296,9 @@ class PixelPanel extends StatelessWidget {
 }
 
 /// 页面大标题 + 面包屑 + 快捷操作。
+///
+/// 面包屑对齐官网 `#pan`：一行文字 + 底下 1px 砖红细线，链接是纯蓝粗体，
+/// 悬停才加下划线（官网 `#pan a:hover{text-decoration:underline}`）。
 class WikiPageHeader extends StatelessWidget {
   const WikiPageHeader({
     super.key,
@@ -450,34 +328,48 @@ class WikiPageHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 4,
-          children: [
-            for (var i = 0; i < breadcrumb.length; i++) ...[
-              if (i > 0)
+        // 官网 #pan：底部 1px 砖红线，链接纯蓝粗体。
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.only(bottom: 2),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: p.border, width: 1)),
+          ),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            children: [
+              for (var i = 0; i < breadcrumb.length; i++) ...[
+                if (i > 0)
+                  Text(
+                    '>',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: p.inkFaint,
+                    ),
+                  ),
                 Text(
-                  '/',
-                  style: theme.textTheme.bodySmall?.copyWith(color: p.inkFaint),
+                  breadcrumb[i],
+                  style: TextStyle(
+                    fontFamily: PixelFont.family,
+                    fontFamilyFallback: PixelFont.fallback,
+                    fontSize: 12,
+                    height: 1.5,
+                    fontWeight: FontWeight.w700,
+                    color: i == breadcrumb.length - 1
+                        ? p.inkSoft
+                        : p.link,
+                  ),
                 ),
-              Text(
-                breadcrumb[i],
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: i == breadcrumb.length - 1 ? p.inkSoft : p.inkFaint,
-                  letterSpacing: 0.6,
-                ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            if (icon != null) ...[
-              PixelGlyph(icon!, size: compact ? 32 : 48),
-              SizedBox(width: compact ? 10 : 14),
-            ],
+            // 官网页面标题就是一行字（`#wel` 那种），不配图标 ——
+            // 大字号旁边放 16px 剪影图标反而像乱码，这里直接省掉。
             Expanded(
               child: Text(
                 title,
@@ -485,8 +377,9 @@ class WikiPageHeader extends StatelessWidget {
                   fontFamily: PixelFont.family,
                   fontFamilyFallback: PixelFont.fallback,
                   fontSize: titleSize,
-                  height: 1.05,
+                  height: 1.15,
                   fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
                   color: p.ink,
                 ),
               ),
@@ -498,7 +391,7 @@ class WikiPageHeader extends StatelessWidget {
           ],
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: Text(
@@ -511,46 +404,35 @@ class WikiPageHeader extends StatelessWidget {
           ),
         ],
         if (tags.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Wrap(spacing: 6, runSpacing: 6, children: tags),
         ],
-        const SizedBox(height: 14),
-        const PixelRule(),
-        const SizedBox(height: 18),
+        const SizedBox(height: 12),
       ],
     );
   }
 }
 
-/// 金色短横 + 墨线：页眉下的分节线。
+/// 分节线：官网 `hr{border-top:1px solid #d86a24}` 的同色细线。
 class PixelRule extends StatelessWidget {
-  const PixelRule({super.key, this.color, this.width = 56});
+  const PixelRule({super.key, this.color, this.width});
 
   final Color? color;
-  final double width;
+
+  /// 保留参数但不再使用：官网的分节线是通栏细线，不是短横 + 渐变。
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     final p = PixelPalette.of(context);
-    return SizedBox(
-      height: 4,
-      child: Row(
-        children: [
-          Container(width: width, height: 4, color: color ?? p.accent),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Container(height: 2, color: p.border),
-            ),
-          ),
-        ],
-      ),
+    return Container(
+      height: 1,
+      color: color ?? p.border.withValues(alpha: 0.55),
     );
   }
 }
 
-/// 小号分节标签：金色方块 + 大写感标题。
+/// 小号分节标签：对齐官网 `.si_ttl`（`- 文本 -` + 底部 1px 砖红线）。
 class PixelSectionLabel extends StatelessWidget {
   const PixelSectionLabel(this.label, {super.key, this.trailing});
 
@@ -560,19 +442,28 @@ class PixelSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = PixelPalette.of(context);
-    return Row(
-      children: [
-        Container(width: 4, height: 12, color: p.accent),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: p.inkSoft,
-            letterSpacing: 1.2,
+    return Container(
+      padding: const EdgeInsets.only(bottom: 2),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: p.border, width: 1)),
+      ),
+      child: Row(
+        children: [
+          Text(
+            '- $label -',
+            style: TextStyle(
+              fontFamily: PixelFont.family,
+              fontFamilyFallback: PixelFont.fallback,
+              fontSize: 12,
+              height: 1.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+              color: p.ink,
+            ),
           ),
-        ),
-        if (trailing != null) ...[const Spacer(), trailing!],
-      ],
+          if (trailing != null) ...[const Spacer(), trailing!],
+        ],
+      ),
     );
   }
 }
@@ -616,36 +507,26 @@ class PixelButton extends StatefulWidget {
 class _PixelButtonState extends State<PixelButton> {
   bool _hover = false;
   bool _focus = false;
-  bool _pressed = false;
 
   bool get _enabled => widget.onPressed != null;
 
   double get _height => switch (widget.size) {
-    PixelButtonSize.small => 26,
-    PixelButtonSize.regular => 32,
-    PixelButtonSize.large => 40,
+    PixelButtonSize.small => 24,
+    PixelButtonSize.regular => 28,
+    PixelButtonSize.large => 34,
   };
 
   EdgeInsets get _padding => switch (widget.size) {
-    PixelButtonSize.small => const EdgeInsets.symmetric(
-      horizontal: 8,
-      vertical: 4,
-    ),
-    PixelButtonSize.regular => const EdgeInsets.symmetric(
-      horizontal: 12,
-      vertical: 6,
-    ),
-    PixelButtonSize.large => const EdgeInsets.symmetric(
-      horizontal: 16,
-      vertical: 8,
-    ),
+    PixelButtonSize.small => const EdgeInsets.symmetric(horizontal: 9),
+    PixelButtonSize.regular => const EdgeInsets.symmetric(horizontal: 12),
+    PixelButtonSize.large => const EdgeInsets.symmetric(horizontal: 16),
   };
 
   @override
   Widget build(BuildContext context) {
     final p = PixelPalette.of(context);
     final (bg, fg, border) = _colors(p);
-    final glyphSize = widget.size == PixelButtonSize.large ? 24.0 : 16.0;
+    final glyphSize = widget.size == PixelButtonSize.large ? 16.0 : 16.0;
     final content = Row(
       mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -653,7 +534,7 @@ class _PixelButtonState extends State<PixelButton> {
         if (widget.icon != null) ...[
           PixelGlyph(widget.icon!, size: glyphSize, color: fg, accent: fg),
           if (!widget.iconOnly && widget.label.isNotEmpty)
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
         ],
         if (!widget.iconOnly)
           Flexible(
@@ -667,13 +548,13 @@ class _PixelButtonState extends State<PixelButton> {
                 fontSize: 12,
                 height: 1.2,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
+                letterSpacing: 0.3,
                 color: fg,
               ),
             ),
           ),
         if (widget.trailingIcon != null) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           PixelGlyph(
             widget.trailingIcon!,
             size: glyphSize,
@@ -684,35 +565,20 @@ class _PixelButtonState extends State<PixelButton> {
       ],
     );
 
-    final lift = _hover && _enabled && !_pressed;
-    Widget box = Transform.translate(
-      offset: _pressed && _enabled
-          ? const Offset(2, 2)
-          : (lift ? const Offset(-1, -1) : Offset.zero),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 90),
-        curve: Curves.easeOut,
-        height: _height,
-        width: widget.iconOnly ? _height : null,
-        padding: widget.iconOnly ? EdgeInsets.zero : _padding,
-        decoration: BoxDecoration(
-          color: bg,
-          border: Border.all(
-            color: _focus ? p.accent : border,
-            width: PixelSize.border,
-          ),
-          boxShadow: _enabled && !_pressed
-              ? [
-                  BoxShadow(
-                    color: p.shadow,
-                    offset: Offset(lift ? 4 : 3, lift ? 4 : 3),
-                    blurRadius: 0,
-                  ),
-                ]
-              : null,
-        ),
-        child: content,
+    // 官网按钮是扁平的胶囊：无投影、无位移，靠底色与描边反色表达状态
+    // （`.bt_v:hover{background:#0000;color:#711}`）。
+    Widget box = AnimatedContainer(
+      duration: const Duration(milliseconds: 90),
+      curve: Curves.easeOut,
+      height: _height,
+      width: widget.iconOnly ? _height : null,
+      padding: widget.iconOnly ? EdgeInsets.zero : _padding,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(PixelSize.pill),
+        border: Border.all(color: _focus ? p.accent : border, width: 2),
       ),
+      child: content,
     );
 
     if (widget.expanded) {
@@ -723,9 +589,6 @@ class _PixelButtonState extends State<PixelButton> {
 
     box = InkWell(
       onTap: widget.onPressed,
-      onTapDown: _enabled ? (_) => setState(() => _pressed = true) : null,
-      onTapUp: _enabled ? (_) => setState(() => _pressed = false) : null,
-      onTapCancel: _enabled ? () => setState(() => _pressed = false) : null,
       onHover: _enabled ? (v) => setState(() => _hover = v) : null,
       onFocusChange: (v) => setState(() => _focus = v),
       canRequestFocus: _enabled,
@@ -735,6 +598,7 @@ class _PixelButtonState extends State<PixelButton> {
       hoverColor: Colors.transparent,
       focusColor: Colors.transparent,
       splashFactory: NoSplash.splashFactory,
+      customBorder: const StadiumBorder(),
       child: box,
     );
 
@@ -744,24 +608,34 @@ class _PixelButtonState extends State<PixelButton> {
     return box;
   }
 
+  /// 官网按钮的两种主色：`#711`（主/危险）与 `#176`（绿）。
+  /// 悬停时一律「填充变透明 + 文字取本色调」（`background:#0000;color:#711`）。
   (Color, Color, Color) _colors(PixelPalette p) {
     switch (widget.tone) {
       case PixelButtonTone.primary:
-        return _hover ? (p.ink, p.accent, p.accent) : (p.ink, p.panel, p.border);
+        return _hover
+            ? (Colors.transparent, p.accentDeep, p.accentDeep)
+            : (p.accentDeep, p.panel, p.accentDeep);
       case PixelButtonTone.danger:
         return _hover
-            ? (p.danger, p.panel, p.accent)
-            : (p.danger, p.panel, p.border);
+            ? (Colors.transparent, p.danger, p.danger)
+            : (p.danger, p.panel, p.danger);
       case PixelButtonTone.accent:
-        return _hover ? (p.accent, p.ink, p.ink) : (p.accentSoft, p.ink, p.border);
+        return _hover
+            ? (Colors.transparent, p.success, p.success)
+            : (p.success, p.panel, p.success);
       case PixelButtonTone.ghost:
         return (
-          _hover ? p.paperAlt : Colors.transparent,
-          p.ink,
-          _hover ? p.inkFaint : Colors.transparent,
+          _hover ? p.accentSoft : Colors.transparent,
+          _hover ? p.accentDeep : p.ink,
+          _hover ? p.accentDeep : Colors.transparent,
         );
       case PixelButtonTone.secondary:
-        return (_hover ? p.accentSoft : p.panel, p.ink, p.border);
+        return (
+          _hover ? p.accentSoft : p.panel,
+          _hover ? p.accentDeep : p.ink,
+          _hover ? p.accentDeep : p.inkFaint,
+        );
     }
   }
 }
@@ -816,29 +690,30 @@ class PixelBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = PixelPalette.of(context);
     final (fg, bg, border) = switch (tone) {
-      PixelBadgeTone.accent => (p.accentDeep, p.accentSoft, p.accentDeep),
+      PixelBadgeTone.accent => (p.panel, p.accentDeep, p.accentDeep),
       PixelBadgeTone.link => (p.link, p.panel, p.link),
-      PixelBadgeTone.danger => (p.danger, p.panel, p.danger),
-      PixelBadgeTone.success => (p.success, p.panel, p.success),
-      PixelBadgeTone.ink => (p.panel, p.ink, p.ink),
-      PixelBadgeTone.neutral => (p.inkSoft, p.panelAlt, p.border),
+      PixelBadgeTone.danger => (p.panel, p.danger, p.danger),
+      PixelBadgeTone.success => (p.panel, p.success, p.success),
+      PixelBadgeTone.ink => (p.panel, p.topBar, p.topBar),
+      PixelBadgeTone.neutral => (p.inkSoft, p.panelAlt, p.inkFaint),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
       decoration: BoxDecoration(
         color: bg,
+        borderRadius: BorderRadius.circular(PixelSize.pill),
         border: Border.all(color: border, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (dot) ...[
-            Container(width: 6, height: 6, color: fg),
-            const SizedBox(width: 5),
+            Container(width: 5, height: 5, color: fg),
+            const SizedBox(width: 4),
           ],
           if (icon != null) ...[
             PixelGlyph(icon!, size: 16, color: fg, accent: fg),
-            const SizedBox(width: 4),
+            const SizedBox(width: 3),
           ],
           Text(
             text,
@@ -846,7 +721,7 @@ class PixelBadge extends StatelessWidget {
               fontFamily: PixelFont.family,
               fontFamilyFallback: PixelFont.fallback,
               fontSize: 12,
-              height: 1.35,
+              height: 1.45,
               fontWeight: FontWeight.w700,
               color: fg,
               letterSpacing: 0.2,
@@ -858,6 +733,8 @@ class PixelBadge extends StatelessWidget {
   }
 }
 
+/// 分节线：官网用 1px 细线分隔区块（`hr{border-top:1px solid #d86a24}`），
+/// 不做虚线 + 菱形装饰。
 class PixelDivider extends StatelessWidget {
   const PixelDivider({super.key, this.color});
 
@@ -866,41 +743,11 @@ class PixelDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = PixelPalette.of(context);
-    return CustomPaint(
-      size: const Size(double.infinity, 8),
-      painter: _DashedRulePainter(
-        color: color ?? p.border.withValues(alpha: 0.55),
-        diamond: p.accent,
-      ),
+    return Container(
+      height: 1,
+      color: color ?? p.border.withValues(alpha: 0.45),
     );
   }
-}
-
-class _DashedRulePainter extends CustomPainter {
-  const _DashedRulePainter({required this.color, required this.diamond});
-
-  final Color color;
-  final Color diamond;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..isAntiAlias = false
-      ..color = color;
-    final y = (size.height / 2).floorToDouble();
-    for (var x = 0.0; x < size.width; x += 8) {
-      canvas.drawRect(Rect.fromLTWH(x, y - 1, 4, 2), paint);
-    }
-    final cx = size.width / 2;
-    paint.color = diamond;
-    canvas.drawRect(Rect.fromLTWH(cx - 3, y - 3, 6, 6), paint);
-    canvas.drawRect(Rect.fromLTWH(cx - 1, y - 5, 2, 10), paint);
-    canvas.drawRect(Rect.fromLTWH(cx - 5, y - 1, 10, 2), paint);
-  }
-
-  @override
-  bool shouldRepaint(_DashedRulePainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.diamond != diamond;
 }
 
 class PixelChip extends StatefulWidget {
@@ -929,54 +776,48 @@ class _PixelChipState extends State<PixelChip> {
   @override
   Widget build(BuildContext context) {
     final p = PixelPalette.of(context);
-    final fg = widget.selected ? p.panel : p.ink;
-    final bg = widget.selected ? p.ink : (_hover ? p.accentSoft : p.panel);
-    final border = widget.selected || _hover ? p.ink : p.border;
+    // 官网的标签/按钮一律是胶囊：选中用深红填充，悬停转为浅琥珀底 + 深红字
+    // （`.bt_v` 的 `background:#0000;color:#711` 反色手法）。
+    final fg = widget.selected
+        ? p.panel
+        : (_hover ? p.accentDeep : p.ink);
+    final bg = widget.selected
+        ? p.accentDeep
+        : (_hover ? p.accentSoft : p.panel);
+    final border = widget.selected || _hover ? p.accentDeep : p.inkFaint;
     return InkWell(
       onTap: widget.onTap,
       onHover: (v) => setState(() => _hover = v),
       mouseCursor: SystemMouseCursors.click,
       hoverColor: Colors.transparent,
       splashFactory: NoSplash.splashFactory,
+      customBorder: const StadiumBorder(),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
+        duration: const Duration(milliseconds: 90),
         curve: Curves.easeOut,
-        transform: Matrix4.translationValues(
-          0,
-          _hover && !widget.selected ? -1 : 0,
-          0,
-        ),
         padding: EdgeInsets.symmetric(
-          horizontal: widget.dense ? 6 : 8,
-          vertical: widget.dense ? 3 : 4,
+          horizontal: widget.dense ? 8 : 10,
+          vertical: widget.dense ? 2 : 3,
         ),
         decoration: BoxDecoration(
           color: bg,
-          border: Border.all(color: border, width: PixelSize.border),
-          boxShadow: widget.selected || _hover
-              ? [
-                  BoxShadow(
-                    color: p.shadow,
-                    offset: const Offset(2, 2),
-                    blurRadius: 0,
-                  ),
-                ]
-              : null,
+          borderRadius: BorderRadius.circular(PixelSize.pill),
+          border: Border.all(color: border, width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.icon != null) ...[
               PixelGlyph(widget.icon!, size: 16, color: fg, accent: fg),
-              const SizedBox(width: 5),
+              const SizedBox(width: 4),
             ],
             AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 100),
+              duration: const Duration(milliseconds: 90),
               style: TextStyle(
                 fontFamily: PixelFont.family,
                 fontFamilyFallback: PixelFont.fallback,
                 fontSize: 12,
-                height: 1.3,
+                height: 1.4,
                 fontWeight: FontWeight.w700,
                 color: fg,
               ),
@@ -1027,17 +868,17 @@ class PixelSegmented<T> extends StatelessWidget {
             hoverColor: Colors.transparent,
             splashFactory: NoSplash.splashFactory,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
+              duration: const Duration(milliseconds: 110),
               curve: Curves.easeOut,
-              height: 32,
+              height: 28,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
-                color: isSelected ? p.ink : p.panel,
+                color: isSelected ? p.accentDeep : p.panel,
                 border: i == segments.length - 1
                     ? null
                     : Border(
                         right: BorderSide(
-                          color: p.border,
+                          color: p.inkFaint,
                           width: PixelSize.border,
                         ),
                       ),
@@ -1051,12 +892,12 @@ class PixelSegmented<T> extends StatelessWidget {
                       s.icon!,
                       size: 16,
                       color: isSelected ? p.panel : p.ink,
-                      accent: isSelected ? p.accent : p.accent,
+                      accent: isSelected ? p.accent : p.accentDeep,
                     ),
                     const SizedBox(width: 5),
                   ],
                   AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 120),
+                    duration: const Duration(milliseconds: 110),
                     style: TextStyle(
                       fontFamily: PixelFont.family,
                       fontFamilyFallback: PixelFont.fallback,
@@ -1079,7 +920,7 @@ class PixelSegmented<T> extends StatelessWidget {
     }
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: p.border, width: PixelSize.border),
+        border: Border.all(color: p.inkFaint, width: PixelSize.border),
       ),
       child: Row(children: children),
     );
@@ -1555,7 +1396,7 @@ class PixelInfoRow {
   final Widget? trailing;
 }
 
-/// 百科信息框的键值行。
+/// 信息表：对齐官网 `.ctbl`（标签后跟 `：`，值左对齐，行间 1px 细线）。
 class PixelInfoTable extends StatelessWidget {
   const PixelInfoTable({super.key, required this.rows, this.labelWidth = 86});
 
@@ -1571,13 +1412,13 @@ class PixelInfoTable extends StatelessWidget {
       children: [
         for (var i = 0; i < rows.length; i++) ...[
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
+            padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (rows[i].icon != null) ...[
                   PixelGlyph(rows[i].icon!, size: 16),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                 ],
                 SizedBox(
                   width: labelWidth,
@@ -1589,7 +1430,7 @@ class PixelInfoTable extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     rows[i].value,
@@ -1600,21 +1441,21 @@ class PixelInfoTable extends StatelessWidget {
                           : PixelFont.family,
                       fontFamilyFallback: PixelFont.fallback,
                       fontSize: 12,
-                      height: 1.45,
+                      height: 1.5,
                       color: rows[i].valueColor ?? p.ink,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
                 if (rows[i].trailing != null) ...[
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   rows[i].trailing!,
                 ],
               ],
             ),
           ),
           if (i != rows.length - 1)
-            Container(height: 1, color: p.border.withValues(alpha: 0.18)),
+            Container(height: 1, color: p.border.withValues(alpha: 0.16)),
         ],
       ],
     );
@@ -1867,23 +1708,15 @@ class PixelTabs extends StatelessWidget {
       hoverColor: Colors.transparent,
       splashFactory: NoSplash.splashFactory,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
+        duration: const Duration(milliseconds: 110),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: selectedNow ? p.panel : Colors.transparent,
+          color: selectedNow ? p.topBar : Colors.transparent,
           border: Border(
-            top: BorderSide(
+            bottom: BorderSide(
               color: selectedNow ? p.accent : Colors.transparent,
               width: 3,
-            ),
-            left: BorderSide(
-              color: selectedNow ? p.border : Colors.transparent,
-              width: 2,
-            ),
-            right: BorderSide(
-              color: selectedNow ? p.border : Colors.transparent,
-              width: 2,
             ),
           ),
         ),
@@ -1895,19 +1728,20 @@ class PixelTabs extends StatelessWidget {
               PixelGlyph(
                 tabs[i].icon!,
                 size: 16,
-                color: selectedNow ? p.ink : p.inkSoft,
+                color: selectedNow ? p.topBarInk : p.inkSoft,
+                accent: selectedNow ? p.accent : p.inkSoft,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 5),
             ],
             AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 120),
+              duration: const Duration(milliseconds: 110),
               style: TextStyle(
                 fontFamily: PixelFont.family,
                 fontFamilyFallback: PixelFont.fallback,
                 fontSize: 12,
-                height: 1.3,
+                height: 1.4,
                 fontWeight: FontWeight.w700,
-                color: selectedNow ? p.ink : p.inkSoft,
+                color: selectedNow ? p.topBarInk : p.inkSoft,
               ),
               child: Text(tabs[i].label),
             ),
@@ -2034,13 +1868,15 @@ class PixelDialog extends StatelessWidget {
           title: title,
           subtitle: subtitle,
           icon: icon ?? PixelIcons.scroll,
+          shadow: true,
           trailing: PixelIconButton(
             icon: PixelIcons.close,
             tooltip: '关闭',
+            tone: PixelButtonTone.ghost,
             size: PixelButtonSize.small,
             onPressed: onClose ?? () => Navigator.of(context).pop(),
           ),
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

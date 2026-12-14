@@ -48,13 +48,14 @@ class Sr1ItemIcon extends StatelessWidget {
     final iconIndex = stats?.kind ?? 0;
     final hasAsset = !empty && sr1HasIcon(iconIndex);
 
-    // 图标底板用黑底：游戏里物品图就是叠在黑色画面上渲染的，
-    // 半透明/抗锯齿边缘在黑底上才不会出现灰边。
+    // 图标底板一律黑色：游戏里物品图就是叠在黑色画面上渲染的，
+    // 半透明/抗锯齿边缘在黑底上才不会出现灰边。空槽也保持黑底，
+    // 整个背包/列表的格子视觉才统一。
     final frame = BoxDecoration(
-      color: empty ? p.paperAlt : const Color(0xFF000000),
+      color: const Color(0xFF000000),
       border: Border.all(
-        color: empty ? p.border.withValues(alpha: 0.3) : p.border,
-        width: 2,
+        color: empty ? p.inkFaint.withValues(alpha: 0.45) : p.inkFaint,
+        width: 1,
       ),
     );
 
@@ -89,7 +90,9 @@ class Sr1ItemIcon extends StatelessWidget {
           fontFamilyFallback: PixelFont.fallback,
           fontSize: size * (empty ? 0.5 : 0.4),
           fontWeight: FontWeight.w700,
-          color: empty ? p.inkFaint : p.ink,
+          color: empty
+              ? const Color(0xFF6B6B6B)
+              : Color.lerp(Colors.white, p.accent, 0.35)!,
         ),
       );
     }
